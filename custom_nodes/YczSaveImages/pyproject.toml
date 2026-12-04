@@ -1,0 +1,14 @@
+[project]
+name = "comfyui-ycz-saveimages"
+version = "0.1.0"
+description = "ComfyUI nodes that save images as png/jpeg/webp/bmp/tiff with a JSON sidecar of prompt and workflow."
+requires-python = ">=3.10"
+dependencies = [
+    "pillow",
+    "numpy",
+    "torch",
+]
+
+[tool.comfy]
+display_name = "Ycz Save Images"
+PublisherId = "ycz"
