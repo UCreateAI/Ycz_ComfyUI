@@ -1,0 +1,969 @@
+{
+  "id": "69556d8d-0ee2-43bf-a0ce-35ec204c5c58",
+  "revision": 0,
+  "last_node_id": 13,
+  "last_link_id": 15,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "VAEDecode",
+      "pos": [
+        1580,
+        130
+      ],
+      "size": [
+        140,
+        46
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 1
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      }
+    },
+    {
+      "id": 2,
+      "type": "UNETLoader",
+      "pos": [
+        821.0198715194483,
+        1.8186769922768746
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "krea2_turbo_fp8_scaled.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "krea2_turbo_fp8_scaled.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 3,
+      "type": "CLIPLoader",
+      "pos": [
+        209.86971291946972,
+        332.8441753096424
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            6
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_4b_fp8_scaled.safetensors",
+        "krea2",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+        "type": "krea2",
+        "device": "default"
+      }
+    },
+    {
+      "id": 4,
+      "type": "VAELoader",
+      "pos": [
+        303.1444903132944,
+        525.3540735178802
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            2
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "qwen_image_vae.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "qwen_image_vae.safetensors"
+      }
+    },
+    {
+      "id": 5,
+      "type": "ConditioningZeroOut",
+      "pos": [
+        970,
+        130
+      ],
+      "size": [
+        140,
+        26
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 3
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            9
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ConditioningZeroOut"
+      }
+    },
+    {
+      "id": 8,
+      "type": "CLIPTextEncode",
+      "pos": [
+        632.5155084267163,
+        218.97451478012186
+      ],
+      "size": [
+        400,
+        200
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 6
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            3,
+            8
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        "Photo of a beautiful Asian woman with long, flowing hair in shades of pink, purple, and blue. She has fair skin, large eyes, and a serene expression. She is wearing a pair of diamond stud earrings. The background is a gradient of blue and green, with a soft, ethereal glow. The lighting is soft and diffused, creating a dreamy atmosphere. The woman is positioned in the center of the frame, facing slightly to the left. The image has a high-quality, professional look with a focus on the woman's beauty and elegance."
+      ],
+      "widgets_values_named": {
+        "text": "Photo of a beautiful Asian woman with long, flowing hair in shades of pink, purple, and blue. She has fair skin, large eyes, and a serene expression. She is wearing a pair of diamond stud earrings. The background is a gradient of blue and green, with a soft, ethereal glow. The lighting is soft and diffused, creating a dreamy atmosphere. The woman is positioned in the center of the frame, facing slightly to the left. The image has a high-quality, professional look with a focus on the woman's beauty and elegance."
+      }
+    },
+    {
+      "id": 9,
+      "type": "KSampler",
+      "pos": [
+        1210,
+        130
+      ],
+      "size": [
+        270,
+        262
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 14
+        },
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 8
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "link": 9
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 10
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            1
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSampler"
+      },
+      "widgets_values": [
+        1090109294815691,
+        "randomize",
+        8,
+        1,
+        "euler",
+        "simple",
+        1
+      ],
+      "widgets_values_named": {
+        "seed": 1090109294815691,
+        "control_after_generate": "randomize",
+        "steps": 8,
+        "cfg": 1,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1
+      }
+    },
+    {
+      "id": 10,
+      "type": "EmptyLatentImage",
+      "pos": [
+        837.3767649850303,
+        659.9886861396552
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 11
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "LATENT",
+          "type": "LATENT",
+          "links": [
+            10
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "EmptyLatentImage"
+      },
+      "widgets_values": [
+        1024,
+        1024,
+        1
+      ],
+      "widgets_values_named": {
+        "width": 1024,
+        "height": 1024,
+        "batch_size": 1
+      }
+    },
+    {
+      "id": 12,
+      "type": "ResolutionSelector",
+      "pos": [
+        431.89802944356194,
+        701.9092795574458
+      ],
+      "size": [
+        270,
+        150
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            11
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResolutionSelector"
+      },
+      "widgets_values": [
+        "9:16 (Portrait Widescreen)",
+        2,
+        32
+      ],
+      "widgets_values_named": {
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "megapixels": 2,
+        "multiple": 32
+      }
+    },
+    {
+      "id": 13,
+      "type": "YczSaveImages",
+      "pos": [
+        1789.7586400698344,
+        278.380542436057
+      ],
+      "size": [
+        400,
+        584
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "YczSaveImages"
+      },
+      "widgets_values": [
+        "Ycz/img/krea2/img",
+        "webp",
+        85,
+        6,
+        false,
+        4,
+        "4:2:0",
+        false,
+        "auto",
+        "#FFFFFF",
+        true,
+        "",
+        true
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Ycz/img/krea2/img",
+        "format": "webp",
+        "quality": 85,
+        "png_compress_level": 6,
+        "webp_lossless": false,
+        "webp_method": 4,
+        "jpeg_subsampling": "4:2:0",
+        "jpeg_progressive": false,
+        "alpha_mode": "auto",
+        "background_color": "#FFFFFF",
+        "save_metadata_json": true,
+        "metadata_text": "",
+        "embed_metadata": true
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      9,
+      0,
+      1,
+      0,
+      "LATENT"
+    ],
+    [
+      2,
+      4,
+      0,
+      1,
+      1,
+      "VAE"
+    ],
+    [
+      3,
+      8,
+      0,
+      5,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      6,
+      3,
+      0,
+      8,
+      0,
+      "CLIP"
+    ],
+    [
+      8,
+      8,
+      0,
+      9,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      9,
+      5,
+      0,
+      9,
+      2,
+      "CONDITIONING"
+    ],
+    [
+      10,
+      10,
+      0,
+      9,
+      3,
+      "LATENT"
+    ],
+    [
+      11,
+      12,
+      0,
+      10,
+      0,
+      "INT"
+    ],
+    [
+      12,
+      12,
+      1,
+      10,
+      1,
+      "INT"
+    ],
+    [
+      14,
+      2,
+      0,
+      9,
+      0,
+      "MODEL"
+    ],
+    [
+      15,
+      1,
+      0,
+      13,
+      0,
+      "IMAGE"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 1.409669988305065,
+      "offset": [
+        -1013.0130136321546,
+        87.97124424828496
+      ]
+    },
+    "frontendVersion": "1.59.11",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "extensions": {
+    "seed_widgets": {
+      "459": 10
+    },
+    "prompt": {
+      "470": {
+        "inputs": {
+          "image": "img_00534.png"
+        },
+        "class_type": "LoadImage",
+        "_meta": {
+          "title": "加载图像"
+        },
+        "is_changed": [
+          "f4da77438db1b82bf34fde35e7db1ad06607d8a3a8a49c50262073bbe711aee8"
+        ]
+      },
+      "477": {
+        "inputs": {
+          "aspect_ratio": "1:1 (Square)",
+          "megapixels": 2,
+          "multiple": 32
+        },
+        "class_type": "ResolutionSelector",
+        "_meta": {
+          "title": "分辨率选择器"
+        }
+      },
+      "478": {
+        "inputs": {
+          "upscale_method": "bilinear",
+          "scale_by": 1,
+          "image": [
+            "470",
+            0
+          ]
+        },
+        "class_type": "ImageScaleBy",
+        "_meta": {
+          "title": "缩放图像（比例）"
+        }
+      },
+      "479": {
+        "inputs": {
+          "images": [
+            "478",
+            0
+          ]
+        },
+        "class_type": "PreviewImage",
+        "_meta": {
+          "title": "预览图像"
+        }
+      },
+      "480": {
+        "inputs": {
+          "filename_prefix": "Ycz/img/qwen_image_2.1/img",
+          "format": "webp",
+          "quality": 85,
+          "png_compress_level": 6,
+          "webp_lossless": false,
+          "webp_method": 4,
+          "jpeg_subsampling": "4:2:0",
+          "jpeg_progressive": false,
+          "alpha_mode": "auto",
+          "background_color": "#FFFFFF",
+          "save_metadata_json": true,
+          "metadata_text": "",
+          "embed_metadata": true,
+          "images": [
+            "459:457",
+            0
+          ]
+        },
+        "class_type": "YczSaveImages",
+        "_meta": {
+          "title": "Save Images (Ycz 多格式)"
+        }
+      },
+      "459:451": {
+        "inputs": {
+          "unet_name": "qwen_image_2.1_int8_convrot.safetensors",
+          "weight_dtype": "default"
+        },
+        "class_type": "UNETLoader",
+        "_meta": {
+          "title": "UNet加载器"
+        }
+      },
+      "459:453": {
+        "inputs": {
+          "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+          "type": "qwen_image",
+          "device": "default"
+        },
+        "class_type": "CLIPLoader",
+        "_meta": {
+          "title": "加载CLIP"
+        }
+      },
+      "459:454": {
+        "inputs": {
+          "vae_name": "qwen_image_2.1_vae_bf16.safetensors"
+        },
+        "class_type": "VAELoader",
+        "_meta": {
+          "title": "加载VAE"
+        }
+      },
+      "459:456": {
+        "inputs": {
+          "width": [
+            "477",
+            0
+          ],
+          "height": [
+            "477",
+            1
+          ],
+          "batch_size": 1
+        },
+        "class_type": "EmptyLatentImage",
+        "_meta": {
+          "title": "空Latent图像"
+        }
+      },
+      "459:457": {
+        "inputs": {
+          "samples": [
+            "459:458",
+            0
+          ],
+          "vae": [
+            "459:454",
+            0
+          ]
+        },
+        "class_type": "VAEDecode",
+        "_meta": {
+          "title": "VAE解码"
+        }
+      },
+      "459:458": {
+        "inputs": {
+          "seed": 1299282896366,
+          "steps": 25,
+          "cfg": 1,
+          "sampler_name": "euler",
+          "scheduler": "simple",
+          "denoise": 1,
+          "model": [
+            "459:469",
+            0
+          ],
+          "positive": [
+            "459:474",
+            0
+          ],
+          "negative": [
+            "459:474",
+            1
+          ],
+          "latent_image": [
+            "459:468",
+            0
+          ]
+        },
+        "class_type": "KSampler",
+        "_meta": {
+          "title": "K采样器"
+        }
+      },
+      "459:468": {
+        "inputs": {
+          "switch": true,
+          "on_false": [
+            "459:474",
+            2
+          ],
+          "on_true": [
+            "459:456",
+            0
+          ]
+        },
+        "class_type": "ComfySwitchNode",
+        "_meta": {
+          "title": "切换"
+        }
+      },
+      "459:469": {
+        "inputs": {
+          "device": "auto",
+          "dtype": "default",
+          "model": [
+            "459:451",
+            0
+          ]
+        },
+        "class_type": "QwenImage21Cache",
+        "_meta": {
+          "title": "Qwen Image 2.1 缓存"
+        }
+      },
+      "459:474": {
+        "inputs": {
+          "prompt": "中国美女高清照片，细腻的彩妆光滑皮肤，明亮的眼睛，soft empty background,studio soft light focus on face，vivid colors，8K",
+          "negative_prompt": "",
+          "resolution": 0,
+          "clip": [
+            "459:453",
+            0
+          ],
+          "images.image_1": [
+            "470",
+            0
+          ],
+          "vae": [
+            "459:454",
+            0
+          ]
+        },
+        "class_type": "TextEncodeQwenImage21",
+        "_meta": {
+          "title": "文本编码 Qwen Image 2.1"
+        }
+      }
+    },
+    "ycz": {
+      "node": "YczSaveImages",
+      "format": "webp",
+      "image": "img_00002.webp",
+      "width": 1440,
+      "height": 1440,
+      "created_at": "2026-12-03T15:29:52+08:00"
+    }
+  },
+  "version": 0.4,
+  "seed_widgets": {
+    "9": 0
+  },
+  "prompt": {
+    "1": {
+      "inputs": {
+        "samples": [
+          "9",
+          0
+        ],
+        "vae": [
+          "4",
+          0
+        ]
+      },
+      "class_type": "VAEDecode",
+      "_meta": {
+        "title": "VAE解码"
+      }
+    },
+    "2": {
+      "inputs": {
+        "unet_name": "krea2_turbo_fp8_scaled.safetensors",
+        "weight_dtype": "default"
+      },
+      "class_type": "UNETLoader",
+      "_meta": {
+        "title": "UNet加载器"
+      }
+    },
+    "3": {
+      "inputs": {
+        "clip_name": "qwen3vl_4b_fp8_scaled.safetensors",
+        "type": "krea2",
+        "device": "default"
+      },
+      "class_type": "CLIPLoader",
+      "_meta": {
+        "title": "加载CLIP"
+      }
+    },
+    "4": {
+      "inputs": {
+        "vae_name": "qwen_image_vae.safetensors"
+      },
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "加载VAE"
+      }
+    },
+    "5": {
+      "inputs": {
+        "conditioning": [
+          "8",
+          0
+        ]
+      },
+      "class_type": "ConditioningZeroOut",
+      "_meta": {
+        "title": "条件零化"
+      }
+    },
+    "8": {
+      "inputs": {
+        "text": "Photo of a beautiful Asian woman with long, flowing hair in shades of pink, purple, and blue. She has fair skin, large eyes, and a serene expression. She is wearing a pair of diamond stud earrings. The background is a gradient of blue and green, with a soft, ethereal glow. The lighting is soft and diffused, creating a dreamy atmosphere. The woman is positioned in the center of the frame, facing slightly to the left. The image has a high-quality, professional look with a focus on the woman's beauty and elegance.",
+        "clip": [
+          "3",
+          0
+        ]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "CLIP文本编码"
+      }
+    },
+    "9": {
+      "inputs": {
+        "seed": 1090109294815691,
+        "steps": 8,
+        "cfg": 1.0,
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "denoise": 1.0,
+        "model": [
+          "2",
+          0
+        ],
+        "positive": [
+          "8",
+          0
+        ],
+        "negative": [
+          "5",
+          0
+        ],
+        "latent_image": [
+          "10",
+          0
+        ]
+      },
+      "class_type": "KSampler",
+      "_meta": {
+        "title": "K采样器"
+      }
+    },
+    "10": {
+      "inputs": {
+        "width": [
+          "12",
+          0
+        ],
+        "height": [
+          "12",
+          1
+        ],
+        "batch_size": 1
+      },
+      "class_type": "EmptyLatentImage",
+      "_meta": {
+        "title": "空Latent图像"
+      }
+    },
+    "12": {
+      "inputs": {
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "megapixels": 2.0,
+        "multiple": 32
+      },
+      "class_type": "ResolutionSelector",
+      "_meta": {
+        "title": "分辨率选择器"
+      }
+    },
+    "13": {
+      "inputs": {
+        "filename_prefix": "Ycz/img/krea2/img",
+        "format": "webp",
+        "quality": 85,
+        "png_compress_level": 6,
+        "webp_lossless": false,
+        "webp_method": 4,
+        "jpeg_subsampling": "4:2:0",
+        "jpeg_progressive": false,
+        "alpha_mode": "auto",
+        "background_color": "#FFFFFF",
+        "save_metadata_json": true,
+        "metadata_text": "",
+        "embed_metadata": true,
+        "images": [
+          "1",
+          0
+        ]
+      },
+      "class_type": "YczSaveImages",
+      "_meta": {
+        "title": "Save Images (Ycz 多格式)"
+      }
+    }
+  },
+  "ycz": {
+    "node": "YczSaveImages",
+    "format": "webp",
+    "image": "img_00001.webp",
+    "width": 1088,
+    "height": 1920,
+    "created_at": "2026-12-03T20:48:25+08:00"
+  }
+}
