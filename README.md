@@ -10,43 +10,43 @@
 
 ## 图片精选 · Gallery
 
-每张 WebP 里都内嵌了生成时的 ComfyUI 提示词（EXIF `prompt:` 标签），下面就是按这些提示词整理的分类。共 **1996** 张，每类分页全部展示；点图片或分类名进入第 1 页。
+每张 WebP 里都内嵌了生成时的 ComfyUI 提示词（EXIF `prompt:` 标签），下面就是按这些提示词整理的分类。共 **1996** 张，每类分页全部展示；每类页内按画面尺度由含蓄到大胆排序，越往后越大胆。点图片或分类名进入第 1 页。
 
 <table>
-<tr><td colspan="4" align="left"><a href="gallery/oriental_1.md"><b>东方古韵 · Oriental & Traditional</b></a> — 251 张 / 5 页</td></tr>
-<tr><td align="center" valign="top" width="25%"><a href="gallery/oriental_1.md"><img src="img/zimg/img_00079.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/oriental_1.md"><img src="img/zimg/img_01394.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/oriental_1.md"><img src="img/zimg/img_01382.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/oriental_1.md"><img src="img/zimg/img_01395.webp" width="220" loading="lazy"></a></td></tr>
-<tr><td colspan="4" align="left"><a href="gallery/anime_1.md"><b>二次元动漫 · Anime & Cartoon</b></a> — 62 张 / 2 页</td></tr>
-<tr><td align="center" valign="top" width="25%"><a href="gallery/anime_1.md"><img src="img/zimg/img_00216.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/anime_1.md"><img src="img/zimg/img_00004.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/anime_1.md"><img src="img/zimg/img_00291.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/anime_1.md"><img src="img/zimg/img_01376.webp" width="220" loading="lazy"></a></td></tr>
-<tr><td colspan="4" align="left"><a href="gallery/fantasy_1.md"><b>幻想魔法 · Fantasy & Magic</b></a> — 121 张 / 3 页</td></tr>
-<tr><td align="center" valign="top" width="25%"><a href="gallery/fantasy_1.md"><img src="img/krea2/img_00014.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/fantasy_1.md"><img src="img/krea2/img_00011.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/fantasy_1.md"><img src="img/krea2/img_00026.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/fantasy_1.md"><img src="img/krea2/img_00091.webp" width="220" loading="lazy"></a></td></tr>
+<tr><td colspan="4" align="left"><a href="gallery/oriental_1.md"><b>东方古韵 · Oriental & Traditional</b></a> — 262 张 / 5 页</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="gallery/oriental_1.md"><img src="img/zimg/img_00079.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/oriental_1.md"><img src="img/zimg/img_00660.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/oriental_1.md"><img src="img/zimg/img_00098.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/oriental_1.md"><img src="img/zimg/img_00465.webp" width="220" loading="lazy"></a></td></tr>
+<tr><td colspan="4" align="left"><a href="gallery/anime_1.md"><b>二次元动漫 · Anime & Cartoon</b></a> — 69 张 / 2 页</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="gallery/anime_1.md"><img src="img/zimg/img_00216.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/anime_1.md"><img src="img/zimg/img_00291.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/anime_1.md"><img src="img/zimg/img_01022.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/anime_1.md"><img src="img/zimg/img_00457.webp" width="220" loading="lazy"></a></td></tr>
+<tr><td colspan="4" align="left"><a href="gallery/fantasy_1.md"><b>幻想魔法 · Fantasy & Magic</b></a> — 125 张 / 3 页</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="gallery/fantasy_1.md"><img src="img/krea2/img_00014.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/fantasy_1.md"><img src="img/krea2/img_00026.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/fantasy_1.md"><img src="img/krea2/img_00091.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/fantasy_1.md"><img src="img/krea2/img_00048.webp" width="220" loading="lazy"></a></td></tr>
 <tr><td colspan="4" align="left"><a href="gallery/scifi_1.md"><b>科幻机械 · Sci-Fi & Machines</b></a> — 64 张 / 2 页</td></tr>
 <tr><td align="center" valign="top" width="25%"><a href="gallery/scifi_1.md"><img src="img/krea2/img_00160.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/scifi_1.md"><img src="img/krea2/img_00312.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/scifi_1.md"><img src="img/krea2/img_00124.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/scifi_1.md"><img src="img/zimg/img_00090.webp" width="220" loading="lazy"></a></td></tr>
-<tr><td colspan="4" align="left"><a href="gallery/animal_1.md"><b>动物生灵 · Animals</b></a> — 74 张 / 2 页</td></tr>
+<tr><td colspan="4" align="left"><a href="gallery/animal_1.md"><b>动物生灵 · Animals</b></a> — 68 张 / 2 页</td></tr>
 <tr><td align="center" valign="top" width="25%"><a href="gallery/animal_1.md"><img src="img/krea2/img_00071.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/animal_1.md"><img src="img/krea2/img_00075.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/animal_1.md"><img src="img/krea2/img_00032.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/animal_1.md"><img src="img/krea2/img_00202.webp" width="220" loading="lazy"></a></td></tr>
-<tr><td colspan="4" align="left"><a href="gallery/architecture_1.md"><b>建筑空间 · Architecture</b></a> — 41 张 / 1 页</td></tr>
+<tr><td colspan="4" align="left"><a href="gallery/architecture_1.md"><b>建筑空间 · Architecture</b></a> — 48 张 / 1 页</td></tr>
 <tr><td align="center" valign="top" width="25%"><a href="gallery/architecture_1.md"><img src="img/krea2/img_00251.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/architecture_1.md"><img src="img/krea2/img_00217.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/architecture_1.md"><img src="img/krea2/img_00189.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/architecture_1.md"><img src="img/krea2/img_00173.webp" width="220" loading="lazy"></a></td></tr>
-<tr><td colspan="4" align="left"><a href="gallery/landscape_1.md"><b>山水风景 · Landscape</b></a> — 66 张 / 2 页</td></tr>
-<tr><td align="center" valign="top" width="25%"><a href="gallery/landscape_1.md"><img src="img/krea2/img_00193.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/landscape_1.md"><img src="img/zimg/img_00960.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/landscape_1.md"><img src="img/krea2/img_00136.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/landscape_1.md"><img src="img/krea2/img_00002.webp" width="220" loading="lazy"></a></td></tr>
-<tr><td colspan="4" align="left"><a href="gallery/artstyle_1.md"><b>艺术静物 · Art & Still Life</b></a> — 30 张 / 1 页</td></tr>
+<tr><td colspan="4" align="left"><a href="gallery/landscape_1.md"><b>山水风景 · Landscape</b></a> — 60 张 / 1 页</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="gallery/landscape_1.md"><img src="img/krea2/img_00193.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/landscape_1.md"><img src="img/zimg/img_00960.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/landscape_1.md"><img src="img/krea2/img_00136.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/landscape_1.md"><img src="img/krea2/img_00204.webp" width="220" loading="lazy"></a></td></tr>
+<tr><td colspan="4" align="left"><a href="gallery/artstyle_1.md"><b>艺术静物 · Art & Still Life</b></a> — 35 张 / 1 页</td></tr>
 <tr><td align="center" valign="top" width="25%"><a href="gallery/artstyle_1.md"><img src="img/krea2/img_00219.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/artstyle_1.md"><img src="img/krea2/img_00069.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/artstyle_1.md"><img src="img/krea2/img_00024.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/artstyle_1.md"><img src="img/krea2/img_00115.webp" width="220" loading="lazy"></a></td></tr>
-<tr><td colspan="4" align="left"><a href="gallery/portrait_1.md"><b>人像写真 · Portraits</b></a> — 1282 张 / 22 页</td></tr>
-<tr><td align="center" valign="top" width="25%"><a href="gallery/portrait_1.md"><img src="img/zimg/img_01286.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/portrait_1.md"><img src="img/zimg/img_01494.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/portrait_1.md"><img src="img/zimg/img_00082.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/portrait_1.md"><img src="img/zimg/img_00253.webp" width="220" loading="lazy"></a></td></tr>
-<tr><td colspan="4" align="left"><a href="gallery/other_1.md"><b>其他杂项 · Others</b></a> — 5 张 / 1 页</td></tr>
-<tr><td align="center" valign="top" width="25%"><a href="gallery/other_1.md"><img src="img/krea2/img_00168.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/other_1.md"><img src="img/krea2/img_00129.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/other_1.md"><img src="img/krea2/img_00110.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/other_1.md"><img src="img/krea2/img_00118.webp" width="220" loading="lazy"></a></td></tr>
+<tr><td colspan="4" align="left"><a href="gallery/portrait_1.md"><b>人像写真 · Portraits</b></a> — 1263 张 / 22 页</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="gallery/portrait_1.md"><img src="img/zimg/img_01286.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/portrait_1.md"><img src="img/zimg/img_00082.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/portrait_1.md"><img src="img/zimg/img_00495.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/portrait_1.md"><img src="img/zimg/img_00248.webp" width="220" loading="lazy"></a></td></tr>
+<tr><td colspan="4" align="left"><a href="gallery/other_1.md"><b>其他杂项 · Others</b></a> — 2 张 / 1 页</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="gallery/other_1.md"><img src="img/krea2/img_00129.webp" width="220" loading="lazy"></a></td><td align="center" valign="top" width="25%"><a href="gallery/other_1.md"><img src="img/krea2/img_00118.webp" width="220" loading="lazy"></a></td></tr>
 </table>
 
 | 分类 | 数量 | 页数 | 画廊 |
 | --- | ---: | ---: | --- |
-| 东方古韵 | 251 | 5 | [进入第 1 页](gallery/oriental_1.md) |
-| 二次元动漫 | 62 | 2 | [进入第 1 页](gallery/anime_1.md) |
-| 幻想魔法 | 121 | 3 | [进入第 1 页](gallery/fantasy_1.md) |
+| 东方古韵 | 262 | 5 | [进入第 1 页](gallery/oriental_1.md) |
+| 二次元动漫 | 69 | 2 | [进入第 1 页](gallery/anime_1.md) |
+| 幻想魔法 | 125 | 3 | [进入第 1 页](gallery/fantasy_1.md) |
 | 科幻机械 | 64 | 2 | [进入第 1 页](gallery/scifi_1.md) |
-| 动物生灵 | 74 | 2 | [进入第 1 页](gallery/animal_1.md) |
-| 建筑空间 | 41 | 1 | [进入第 1 页](gallery/architecture_1.md) |
-| 山水风景 | 66 | 2 | [进入第 1 页](gallery/landscape_1.md) |
-| 艺术静物 | 30 | 1 | [进入第 1 页](gallery/artstyle_1.md) |
-| 人像写真 | 1282 | 22 | [进入第 1 页](gallery/portrait_1.md) |
-| 其他杂项 | 5 | 1 | [进入第 1 页](gallery/other_1.md) |
+| 动物生灵 | 68 | 2 | [进入第 1 页](gallery/animal_1.md) |
+| 建筑空间 | 48 | 1 | [进入第 1 页](gallery/architecture_1.md) |
+| 山水风景 | 60 | 1 | [进入第 1 页](gallery/landscape_1.md) |
+| 艺术静物 | 35 | 1 | [进入第 1 页](gallery/artstyle_1.md) |
+| 人像写真 | 1263 | 22 | [进入第 1 页](gallery/portrait_1.md) |
+| 其他杂项 | 2 | 1 | [进入第 1 页](gallery/other_1.md) |
 
 分类页之间可以互相跳转，全部页码见 [`gallery/README.md`](gallery/README.md)。
 
@@ -60,13 +60,13 @@ Ycz/
 │  └─ qwen_image_2.1/             # Qwen-Image 2.1，22 张
 ├─ gallery/                       # 按 WebP 内嵌提示词分类的画廊（分页，见 gallery/README.md）
 ├─ captions/                      # 分类结果 + Florence-2 画面描述（备用）
-├─ video/                         # 视频样片（仅成品，无工作流）
+├─ video/                         # 视频样片（仅成品；缩略图在 video/thumbs/，见 video/README.md）
 │  ├─ composed/                   # 合成短片
 │  ├─ minimax_h3/
 │  ├─ sulphur3/
 │  ├─ wan_anime_2/
 │  └─ flash_talk/
-├─ audio/                         # AI 歌曲（歌词由我构思，见 audio/README.md）
+├─ audio/                         # AI 歌曲（歌词由我构思，见 audio/README.md；波形图在 audio/waveforms/）
 │  ├─ ace_step_1.5_turbo/         # ACE-Step 1.5，20 首
 │  ├─ YuE2/                       # YuE2，2 首
 │  └─ minimax_music3/             # MiniMax Music 3，1 首
@@ -141,20 +141,62 @@ Qwen-Image 2.1 的三个模型来自 Hugging Face 官方仓库 [`Comfy-Org/Qwen-
 `img/` 里的作品是这样归类的：
 
 1. 每张 WebP 的 EXIF 里都有 `YczSaveImages` 写入的 `prompt:` 元数据（生成时的完整 API 工作流），从中取出**正向提示词**文本；
-2. 对提示词（英文或中文）做关键词打分，归入人像写真、东方古韵、二次元、幻想、科幻、动物、建筑、风景、艺术静物等分类，没把握的进「其他杂项」；
+2. 对提示词（英文或中文）做关键词打分，归入人像写真、东方古韵、二次元、幻想、科幻、动物、建筑、风景、艺术静物等分类，没把握的进「其他杂项」；提示词过于笼统时（例如只写「美女」），用 Florence-2 的描述交叉校验，补出韩服/和服、恶魔、龙等风格线索，并把 `snake-like`、`mermaid-style` 这类比喻词排除，避免把花瓶认成蛇、把婚纱认成人鱼；
 3. 结果生成 [`gallery/`](gallery/README.md) 里的分页画廊，每张图的分类记在 [`captions/categories.json`](captions/categories.json)。
 
 [`captions/florence2_captions.json`](captions/florence2_captions.json) 是之前用 [`workflow/florence2_caption_api.json`](workflow/florence2_caption_api.json)（Florence-2 `detailed_caption`）跑的逐张画面描述，仅作参考、在提示词缺失时兜底；分类以图片内嵌的生成提示词为准。
 
 想重新分类：只要图片带有 `prompt:` EXIF，直接解析提示词即可，不需要再跑 Florence-2。
 
-## 视频与音频
+## 视频作品 · Videos
 
-`video/` 里只有成品文件（`.mp4`），**没有内嵌工作流**，仅作效果展示。
+`video/` 里是成品 MP4，共 **60** 条，按生成方式分成 5 个系列。MiniMax H3 / Sulphur 3 / Wan Anime 2 的视频内嵌了 `prompt`（部分还有完整 `workflow`），可直接拖回 ComfyUI；合成短片与 Flash Talk 没有元数据。点缩略图播放或下载，带音轨的可以直接听。
 
-`audio/` 是 AI 歌曲：主题、框架、情感和歌词初稿都由我提供，DeepSeek 免费服务负责润色字句，ACE-Step 1.5 / MiniMax Music 3 / YuE2 负责编曲与演唱。每首 MP3 的 ID3 `TXXX` 帧里都存了生成它的 API 格式 prompt（`class_type` / `inputs`，含歌词、`tags`、BPM、调性和种子），可走 `/prompt` 接口还原。
+<table>
+<tr><td colspan="4" align="left"><a href="video/README.md#composed"><b>合成短片 · composed</b></a> — 15 条</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="video/composed/丛林冒险动画.mp4"><img src="video/thumbs/composed/丛林冒险动画.webp" width="220" loading="lazy" alt="丛林冒险动画"></a><br><sub>丛林冒险动画 · 0:39</sub></td><td align="center" valign="top" width="25%"><a href="video/composed/竹林美女.mp4"><img src="video/thumbs/composed/竹林美女.webp" width="220" loading="lazy" alt="竹林美女"></a><br><sub>竹林美女 · 0:05</sub></td><td align="center" valign="top" width="25%"><a href="video/composed/老人配音.mp4"><img src="video/thumbs/composed/老人配音.webp" width="220" loading="lazy" alt="老人配音"></a><br><sub>老人配音 · 0:06</sub></td><td align="center" valign="top" width="25%"><a href="video/composed/雪林美女.mp4"><img src="video/thumbs/composed/雪林美女.webp" width="220" loading="lazy" alt="雪林美女"></a><br><sub>雪林美女 · 0:05</sub></td></tr>
+<tr><td colspan="4" align="left"><a href="video/README.md#minimax_h3"><b>MiniMax H3 · minimax_h3</b></a> — 23 条</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="video/minimax_h3/v_00002_.mp4"><img src="video/thumbs/minimax_h3/v_00002_.webp" width="220" loading="lazy" alt="Editorial tech product film. The…"></a><br><sub>Editorial tech product film. The… · 0:05</sub></td><td align="center" valign="top" width="25%"><a href="video/minimax_h3/v_00031_.mp4"><img src="video/thumbs/minimax_h3/v_00031_.webp" width="220" loading="lazy" alt="孙悟空从天而降，踏碎巨石后定格于战斗姿态，随后飞走。镜头之间硬切，无叠化。"></a><br><sub>孙悟空从天而降，踏碎巨石后定格于战斗姿态，随后飞走。镜头之间硬切，无叠化。 · 0:10</sub></td><td align="center" valign="top" width="25%"><a href="video/minimax_h3/v_00086_.mp4"><img src="video/thumbs/minimax_h3/v_00086_.webp" width="220" loading="lazy" alt="电影级中景镜头，一位中国绝美少女，身穿流光溢彩的金色异域舞衣，头戴镶嵌宝石的金色冠饰，身…"></a><br><sub>电影级中景镜头，一位中国绝美少女，身穿流光溢彩的金色异域舞衣，头戴镶嵌宝石的金色冠饰，身… · 0:10</sub></td><td align="center" valign="top" width="25%"><a href="video/minimax_h3/video_00229-audio.mp4"><img src="video/thumbs/minimax_h3/video_00229-audio.webp" width="220" loading="lazy" alt="video_00229-audio"></a><br><sub>video_00229-audio · 0:05</sub></td></tr>
+<tr><td colspan="4" align="left"><a href="video/README.md#sulphur3"><b>Sulphur 3 · sulphur3</b></a> — 14 条</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="video/sulphur3/v__00001_.mp4"><img src="video/thumbs/sulphur3/v__00001_.webp" width="220" loading="lazy" alt="A cinematic close-up of a snow leopard…"></a><br><sub>A cinematic close-up of a snow leopard… · 0:05</sub></td><td align="center" valign="top" width="25%"><a href="video/sulphur3/v__00009_.mp4"><img src="video/thumbs/sulphur3/v__00009_.webp" width="220" loading="lazy" alt="A woman with fire hair in black dress. The…"></a><br><sub>A woman with fire hair in black dress. The… · 0:05</sub></td><td align="center" valign="top" width="25%"><a href="video/sulphur3/v__00014_.mp4"><img src="video/thumbs/sulphur3/v__00014_.webp" width="220" loading="lazy" alt="A woman with pink curly hair in white tulle…"></a><br><sub>A woman with pink curly hair in white tulle… · 0:05</sub></td><td align="center" valign="top" width="25%"><a href="video/sulphur3/v__00018_.mp4"><img src="video/thumbs/sulphur3/v__00018_.webp" width="220" loading="lazy" alt="A woman with rainbow ribbon hair. The scene…"></a><br><sub>A woman with rainbow ribbon hair. The scene… · 0:05</sub></td></tr>
+<tr><td colspan="4" align="left"><a href="video/README.md#wan_anime_2"><b>Wan Anime 2 · wan_anime_2</b></a> — 7 条</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="video/wan_anime_2/v_00001_.mp4"><img src="video/thumbs/wan_anime_2/v_00001_.webp" width="220" loading="lazy" alt="voluptuous orange tabby catgirl dancing"></a><br><sub>voluptuous orange tabby catgirl dancing · 0:05</sub></td><td align="center" valign="top" width="25%"><a href="video/wan_anime_2/v_00003_.mp4"><img src="video/thumbs/wan_anime_2/v_00003_.webp" width="220" loading="lazy" alt="chinese young girl dance"></a><br><sub>chinese young girl dance · 0:08</sub></td><td align="center" valign="top" width="25%"><a href="video/wan_anime_2/v_00005_.mp4"><img src="video/thumbs/wan_anime_2/v_00005_.webp" width="220" loading="lazy" alt="A majestic adult gorilla doing doing actions"></a><br><sub>A majestic adult gorilla doing doing actions · 0:05</sub></td><td align="center" valign="top" width="25%"><a href="video/wan_anime_2/v_00007_.mp4"><img src="video/thumbs/wan_anime_2/v_00007_.webp" width="220" loading="lazy" alt="A girl doing energetic street dance with…"></a><br><sub>A girl doing energetic street dance with… · 0:03</sub></td></tr>
+<tr><td colspan="4" align="left"><a href="video/README.md#flash_talk"><b>Flash Talk · flash_talk</b></a> — 1 条</td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="video/flash_talk/v_0001.mp4"><img src="video/thumbs/flash_talk/v_0001.webp" width="220" loading="lazy" alt="v_0001"></a><br><sub>v_0001 · 0:03</sub></td></tr>
+</table>
 
-创作流程、曲目表、模型依赖和生成参数见 [`audio/README.md`](audio/README.md)。
+| 系列 | 数量 | 说明 | 全部视频 |
+| --- | ---: | --- | --- |
+| 合成短片 | 15 | 多条 AI 片段后期拼接、剪辑而成，没有内嵌工作流。 | [查看全部](video/README.md#composed) |
+| MiniMax H3 | 23 | MiniMax H3 短视频，多数内嵌完整工作流，可拖回 ComfyUI。 | [查看全部](video/README.md#minimax_h3) |
+| Sulphur 3 | 14 | Sulphur 3 短片，内嵌 API 格式 prompt。 | [查看全部](video/README.md#sulphur3) |
+| Wan Anime 2 | 7 | Wan Animate 2 角色动画，内嵌工作流。 | [查看全部](video/README.md#wan_anime_2) |
+| Flash Talk | 1 | Flash Talk 数字人口播短片（未内嵌元数据）。 | [查看全部](video/README.md#flash_talk) |
+
+全部缩略图见 [`video/README.md`](video/README.md)。
+
+## AI 音乐 · Music
+
+`audio/` 是 AI 歌曲，共 **23** 首（约 83 MB）：主题、框架、情感和歌词初稿都由我提供，DeepSeek 免费服务负责润色字句，ACE-Step 1.5 / MiniMax Music 3 / YuE2 负责编曲与演唱。每首 MP3 的 ID3 `TXXX` 帧里都存了生成它的 API 格式 prompt（含歌词、`tags`、BPM、调性和种子），可走 `/prompt` 接口还原。
+
+<table>
+<tr><td align="center" valign="top" width="33%"><a href="audio/ace_step_1.5_turbo/圣水寺的钟声.mp3"><img src="audio/waveforms/ace_step_1.5_turbo/圣水寺的钟声.webp" width="260" loading="lazy"></a><br><b>ACE-Step 1.5 Turbo</b><br><sub>20 首</sub></td><td align="center" valign="top" width="33%"><a href="audio/YuE2/cover_00001.mp3"><img src="audio/waveforms/YuE2/cover_00001.webp" width="260" loading="lazy"></a><br><b>YuE2</b><br><sub>2 首</sub></td><td align="center" valign="top" width="33%"><a href="audio/minimax_music3/m_00004.mp3"><img src="audio/waveforms/minimax_music3/m_00004.webp" width="260" loading="lazy"></a><br><b>MiniMax Music 3</b><br><sub>1 首</sub></td></tr>
+</table>
+
+精选试听（波形来自音频本身，点击播放）：
+
+| 曲目 | 风格 | 时长 | 波形 · 试听 |
+| --- | --- | ---: | --- |
+| 圣水寺的钟声 | 电子摇滚 · 三江口月光、涪江夜渡 | 2:00 | <a href="audio/ace_step_1.5_turbo/圣水寺的钟声.mp3"><img src="audio/waveforms/ace_step_1.5_turbo/圣水寺的钟声.webp" width="240" loading="lazy" alt="圣水寺的钟声"></a><br>[▶ 播放](audio/ace_step_1.5_turbo/圣水寺的钟声.mp3) |
+| 丹心连九州 | 中国民族流行 · 长城、日月潭 | 2:00 | <a href="audio/ace_step_1.5_turbo/丹心连九州.mp3"><img src="audio/waveforms/ace_step_1.5_turbo/丹心连九州.webp" width="240" loading="lazy" alt="丹心连九州"></a><br>[▶ 播放](audio/ace_step_1.5_turbo/丹心连九州.mp3) |
+| 老无所依 | 流行摇滚 · 中年离职与 AI 时代的自我怀疑 | 3:00 | <a href="audio/ace_step_1.5_turbo/老无所依.mp3"><img src="audio/waveforms/ace_step_1.5_turbo/老无所依.webp" width="240" loading="lazy" alt="老无所依"></a><br>[▶ 播放](audio/ace_step_1.5_turbo/老无所依.mp3) |
+| 阿坝情怀 | 民族流行 · 若尔盖与四姑娘山 | 3:00 | <a href="audio/ace_step_1.5_turbo/阿坝情怀.mp3"><img src="audio/waveforms/ace_step_1.5_turbo/阿坝情怀.webp" width="240" loading="lazy" alt="阿坝情怀"></a><br>[▶ 播放](audio/ace_step_1.5_turbo/阿坝情怀.mp3) |
+| 西域的美声 | 西域融合 · 都塔尔、热瓦普、达甫鼓 | 2:00 | <a href="audio/ace_step_1.5_turbo/西域的美声.mp3"><img src="audio/waveforms/ace_step_1.5_turbo/西域的美声.webp" width="240" loading="lazy" alt="西域的美声"></a><br>[▶ 播放](audio/ace_step_1.5_turbo/西域的美声.mp3) |
+| cover_00001 | 爵士流行 · 午夜城市与陪伴 | 3:41 | <a href="audio/YuE2/cover_00001.mp3"><img src="audio/waveforms/YuE2/cover_00001.webp" width="240" loading="lazy" alt="cover_00001"></a><br>[▶ 播放](audio/YuE2/cover_00001.mp3) |
+| t2m_00003 | 独立流行 · 晨光与街道 | 1:34 | <a href="audio/YuE2/t2m_00003.mp3"><img src="audio/waveforms/YuE2/t2m_00003.webp" width="240" loading="lazy" alt="t2m_00003"></a><br>[▶ 播放](audio/YuE2/t2m_00003.mp3) |
+| m_00004 | 民谣 · 屋檐、炊烟、旧相册 | 2:17 | <a href="audio/minimax_music3/m_00004.mp3"><img src="audio/waveforms/minimax_music3/m_00004.webp" width="240" loading="lazy" alt="m_00004"></a><br>[▶ 播放](audio/minimax_music3/m_00004.mp3) |
+
+完整曲目表、创作流程、模型依赖和生成参数见 [`audio/README.md`](audio/README.md)。
 
 ## YczSaveImages 节点
 

@@ -1,6 +1,6 @@
 # 二次元动漫 · Anime & Cartoon（第 2 / 2 页）
 
-[← 返回 README](../README.md) ｜ [画廊索引](README.md) ｜ 共 **62** 张
+[← 返回 README](../README.md) ｜ [画廊索引](README.md) ｜ 共 **69** 张
 
 > 动漫角色、赛璐璐上色插画与卡通世界。
 
@@ -12,9 +12,18 @@
 
 <table>
 <tr>
-<td align="center" valign="top" width="20%"><a href="../img/krea2/img_00238.webp"><img src="../img/krea2/img_00238.webp" width="190" loading="lazy" alt="Anime-style illustration of a classic red car driving down a winding road surrounded by tall pine trees. The…"></a><br><sub>Anime-style illustration of a classic red car driving down a winding…</sub><br><sub><code>krea2/img_00238</code></sub></td>
-<td align="center" valign="top" width="20%"><a href="../img/zimg/img_00777.webp"><img src="../img/zimg/img_00777.webp" width="190" loading="lazy" alt="Anime-style illustration of a young Asian woman with fair skin, dark hair styled in a bun, and large brown…"></a><br><sub>Anime-style illustration of a young Asian woman with fair skin, dark…</sub><br><sub><code>zimg/img_00777</code></sub></td>
-<td colspan="3"></td>
+<td align="center" valign="top" width="20%"><a href="../img/zimg/img_00729.webp"><img src="../img/zimg/img_00729.webp" width="190" loading="lazy" alt="A digital illustration of a woman with a curvy figure and large breasts, wearing a blue tank top and a…"></a><br><sub>A digital illustration of a woman with a curvy figure and large…</sub><br><sub><code>zimg/img_00729</code></sub></td>
+<td align="center" valign="top" width="20%"><a href="../img/zimg/img_01031.webp"><img src="../img/zimg/img_01031.webp" width="190" loading="lazy" alt="Anime-style illustration of a young woman with pale skin and large breasts, lying on her back on a bed with…"></a><br><sub>Anime-style illustration of a young woman with pale skin and large…</sub><br><sub><code>zimg/img_01031</code></sub></td>
+<td align="center" valign="top" width="20%"><a href="../img/zimg/img_00043.webp"><img src="../img/zimg/img_00043.webp" width="190" loading="lazy" alt="photo of a woman with cat ears, wearing a green and gold oriental dress with a golden sash, standing in front…"></a><br><sub>photo of a woman with cat ears, wearing a green and gold oriental…</sub><br><sub><code>zimg/img_00043</code></sub></td>
+<td align="center" valign="top" width="20%"><a href="../img/zimg/img_00153.webp"><img src="../img/zimg/img_00153.webp" width="190" loading="lazy" alt="Anime-style illustration of a female elf warrior with long white hair, wearing a green and gold fantasy…"></a><br><sub>Anime-style illustration of a female elf warrior with long white…</sub><br><sub><code>zimg/img_00153</code></sub></td>
+<td align="center" valign="top" width="20%"><a href="../img/zimg/img_00067.webp"><img src="../img/zimg/img_00067.webp" width="190" loading="lazy" alt="Photo of a beautiful Asian woman with pale skin and long red hair, wearing a revealing orange dress with a…"></a><br><sub>Photo of a beautiful Asian woman with pale skin and long red hair,…</sub><br><sub><code>zimg/img_00067</code></sub></td>
+</tr>
+<tr>
+<td align="center" valign="top" width="20%"><a href="../img/zimg/img_00094.webp"><img src="../img/zimg/img_00094.webp" width="190" loading="lazy" alt="Photo of a beautiful woman with cat ears, wearing a green and gold oriental dress with a plunging neckline…"></a><br><sub>Photo of a beautiful woman with cat ears, wearing a green and gold…</sub><br><sub><code>zimg/img_00094</code></sub></td>
+<td align="center" valign="top" width="20%"><a href="../img/zimg/img_01310.webp"><img src="../img/zimg/img_01310.webp" width="190" loading="lazy" alt="Anime-style drawing of a young woman with long, wavy blue hair, lying on her stomach on a white bedsheet. She…"></a><br><sub>Anime-style drawing of a young woman with long, wavy blue hair, lying…</sub><br><sub><code>zimg/img_01310</code></sub></td>
+<td align="center" valign="top" width="20%"><a href="../img/zimg/img_00358.webp"><img src="../img/zimg/img_00358.webp" width="190" loading="lazy" alt="Anime-style illustration of a young woman with blue hair, lying on a bed with white sheets and pillows. She…"></a><br><sub>Anime-style illustration of a young woman with blue hair, lying on a…</sub><br><sub><code>zimg/img_00358</code></sub></td>
+<td align="center" valign="top" width="20%"><a href="../img/zimg/img_00077.webp"><img src="../img/zimg/img_00077.webp" width="190" loading="lazy" alt="Photo of a young woman with light skin and brown hair, wearing a blue crocheted bikini top with white lace…"></a><br><sub>Photo of a young woman with light skin and brown hair, wearing a blue…</sub><br><sub><code>zimg/img_00077</code></sub></td>
+<td colspan="1"></td>
 </tr>
 </table>
 
