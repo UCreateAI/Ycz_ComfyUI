@@ -1,0 +1,178 @@
+{
+  "1": {
+    "inputs": {
+      "unet_name": "z_image_turbo_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    },
+    "class_type": "UNETLoader",
+    "_meta": {
+      "title": "Load Diffusion Model"
+    }
+  },
+  "2": {
+    "inputs": {
+      "clip_name": "qwen_3_4b.safetensors",
+      "type": "lumina2",
+      "device": "default"
+    },
+    "class_type": "CLIPLoader",
+    "_meta": {
+      "title": "Load CLIP (lumina2)"
+    }
+  },
+  "3": {
+    "inputs": {
+      "text": "Photo of a young Asian woman with short, wavy black hair, wearing a black mesh bodysuit that reveals her midriff and a small diamond-shaped pendant. She has a neutral expression and is posing with her hands up in a V-shape. The background is plain white. The lighting is soft and natural, highlighting her curves. The image has a high-quality, realistic style with a clean and polished look.",
+      "clip": [
+        "2",
+        0
+      ]
+    },
+    "class_type": "CLIPTextEncode",
+    "_meta": {
+      "title": "Positive"
+    }
+  },
+  "4": {
+    "inputs": {
+      "conditioning": [
+        "3",
+        0
+      ]
+    },
+    "class_type": "ConditioningZeroOut",
+    "_meta": {
+      "title": "条件零化"
+    }
+  },
+  "5": {
+    "inputs": {
+      "width": [
+        "12",
+        0
+      ],
+      "height": [
+        "12",
+        1
+      ],
+      "batch_size": 1
+    },
+    "class_type": "EmptySD3LatentImage",
+    "_meta": {
+      "title": "空Latent图像（SD3）"
+    }
+  },
+  "6": {
+    "inputs": {
+      "seed": 767420453502,
+      "steps": 8,
+      "cfg": 1.0,
+      "sampler_name": "res_multistep",
+      "scheduler": "simple",
+      "denoise": 1.0,
+      "model": [
+        "11",
+        0
+      ],
+      "positive": [
+        "3",
+        0
+      ],
+      "negative": [
+        "4",
+        0
+      ],
+      "latent_image": [
+        "5",
+        0
+      ]
+    },
+    "class_type": "KSampler",
+    "_meta": {
+      "title": "K采样器"
+    }
+  },
+  "7": {
+    "inputs": {
+      "samples": [
+        "6",
+        0
+      ],
+      "vae": [
+        "8",
+        0
+      ]
+    },
+    "class_type": "VAEDecode",
+    "_meta": {
+      "title": "VAE解码"
+    }
+  },
+  "8": {
+    "inputs": {
+      "vae_name": "ae.safetensors"
+    },
+    "class_type": "VAELoader",
+    "_meta": {
+      "title": "加载VAE"
+    }
+  },
+  "11": {
+    "inputs": {
+      "shift": 3.0,
+      "sampling": "flow",
+      "model": [
+        "1",
+        0
+      ]
+    },
+    "class_type": "ModelSamplingAuraFlow",
+    "_meta": {
+      "title": "采样算法（AuraFlow）"
+    }
+  },
+  "12": {
+    "inputs": {
+      "aspect_ratio": "9:16 (Portrait Widescreen)",
+      "megapixels": 2.0,
+      "multiple": 32
+    },
+    "class_type": "ResolutionSelector",
+    "_meta": {
+      "title": "分辨率选择器"
+    }
+  },
+  "13": {
+    "inputs": {
+      "filename_prefix": "Ycz/img/zimg/img",
+      "format": "webp",
+      "quality": 85,
+      "png_compress_level": 6,
+      "webp_lossless": false,
+      "webp_method": 4,
+      "jpeg_subsampling": "4:2:0",
+      "jpeg_progressive": false,
+      "alpha_mode": "auto",
+      "background_color": "#FFFFFF",
+      "save_metadata_json": true,
+      "metadata_text": "",
+      "embed_metadata": true,
+      "images": [
+        "7",
+        0
+      ]
+    },
+    "class_type": "YczSaveImages",
+    "_meta": {
+      "title": "Save Images (Ycz 多格式)",
+      "ycz": {
+        "node": "YczSaveImages",
+        "format": "webp",
+        "image": "img_00393.webp",
+        "width": 1088,
+        "height": 1920,
+        "created_at": "2026-12-03T22:48:34+08:00"
+      }
+    }
+  }
+}
