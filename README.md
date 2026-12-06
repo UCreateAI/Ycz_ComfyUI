@@ -203,7 +203,7 @@ Qwen-Image 2.1 的三个模型来自 Hugging Face 官方仓库 [`Comfy-Org/Qwen-
 <a id="articles"></a>
 ## 文章 · Articles
 
-`articles/` 里是我写的 **46 篇**实测与思考，按 `年/月/主题` 归档。下面按主题归类，点标题即可阅读；配图和音视频都在各自文章目录的 `images/`、`media/` 下，克隆后可以完全离线查看。
+`articles/` 里是我写的 **46 篇**实测与思考，按 `年/月/主题` 归档。下面按主题归类，点标题即可阅读；配图和音视频都在各自文章目录的 `images/`、`media/` 下，克隆后可以完全离线查看。完整索引见 [`articles/README.md`](articles/README.md)。
 
 | 分类 | 篇数 |
 | --- | ---: |
