@@ -1,5 +1,17 @@
 # 优创造ComfyUI 工作流共享库
 
+<a id="wechat"></a>
+## 关注微信公众号 · 优创造智能
+
+本项目与公众号 **「优创造智能」** 配套。公众号主要分享 **AI 使用、AI 模型与实测、本地 AI 部署、AI 创作** 相关内容；仓库里的图片、视频、音乐和实测文章，大多会在公众号连载，欢迎扫码关注。
+
+<table>
+<tr><td align="center" valign="top">
+<a href="img/wechat_qrcode.jpg"><img src="img/wechat_qrcode.jpg" width="280" alt="优创造智能 公众号二维码"></a>
+<br><sub>微信扫一扫，关注「优创造智能」</sub>
+</td></tr>
+</table>
+
 这里收集我用 [ComfyUI](https://github.com/comfyanonymous/ComfyUI) 生成的作品，并为每张图片保留**完整可还原的工作流**。
 
 每张图片旁边都有一份同名 `.json`，那就是工作流本体；把 `.json` 或图片直接**拖进 ComfyUI 画布**即可打开并复现。图片本身也内嵌了 `prompt` / `workflow` 元数据（WebP 走 EXIF，PNG 走文本块），所以拖图片同样有效。
