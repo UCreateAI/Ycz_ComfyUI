@@ -1,0 +1,382 @@
+{
+  "1": {
+    "class_type": "UNETLoader",
+    "inputs": {
+      "unet_name": "ideogram_4.6_int8_convrot.safetensors",
+      "weight_dtype": "default"
+    }
+  },
+  "2": {
+    "class_type": "CLIPLoader",
+    "inputs": {
+      "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+      "type": "ideogram4",
+      "device": "default"
+    }
+  },
+  "3": {
+    "class_type": "VAELoader",
+    "inputs": {
+      "vae_name": "flux2-vae.safetensors"
+    }
+  },
+  "4": {
+    "class_type": "LoraLoader",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ],
+      "lora_name": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+      "strength_model": 0.0,
+      "strength_clip": 1.0
+    }
+  },
+  "5": {
+    "class_type": "PrimitiveStringMultiline",
+    "inputs": {
+      "value": "时尚明星模特，亚洲顶流女明星参考image1，冷艳高级脸来自image1，湿发背头，金属耳饰，身穿image2的上衣，银色亮片内搭，image3的裤子，左手提image4的手提包，脚上穿着image5的高跟鞋，站在上海街头，直视镜头。超写实，8K，电影级光影 "
+    }
+  },
+  "6": {
+    "class_type": "PrimitiveBoolean",
+    "inputs": {
+      "value": true
+    }
+  },
+  "8": {
+    "class_type": "ComfySwitchNode",
+    "inputs": {
+      "switch": [
+        "6",
+        0
+      ],
+      "on_false": [
+        "5",
+        0
+      ],
+      "on_true": [
+        "7",
+        0
+      ]
+    }
+  },
+  "9": {
+    "class_type": "CLIPTextEncode",
+    "inputs": {
+      "text": [
+        "8",
+        0
+      ],
+      "clip": [
+        "2",
+        0
+      ]
+    }
+  },
+  "10": {
+    "class_type": "KSamplerSelect",
+    "inputs": {
+      "sampler_name": "euler"
+    }
+  },
+  "11": {
+    "class_type": "RandomNoise",
+    "inputs": {
+      "noise_seed": 42
+    }
+  },
+  "12": {
+    "class_type": "BasicGuider",
+    "inputs": {
+      "model": [
+        "1",
+        0
+      ],
+      "conditioning": [
+        "59",
+        0
+      ]
+    }
+  },
+  "13": {
+    "class_type": "SamplerCustomAdvanced",
+    "inputs": {
+      "noise": [
+        "11",
+        0
+      ],
+      "guider": [
+        "12",
+        0
+      ],
+      "sampler": [
+        "10",
+        0
+      ],
+      "sigmas": [
+        "15",
+        0
+      ],
+      "latent_image": [
+        "59",
+        2
+      ]
+    }
+  },
+  "14": {
+    "class_type": "VAEDecode",
+    "inputs": {
+      "samples": [
+        "13",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ]
+    }
+  },
+  "15": {
+    "class_type": "Ideogram4Scheduler",
+    "inputs": {
+      "steps": 12,
+      "width": [
+        "60",
+        0
+      ],
+      "height": [
+        "60",
+        1
+      ],
+      "mu": 1.25,
+      "std": 2.25,
+      "alpha": 0.25
+    }
+  },
+  "60": {
+    "class_type": "GetImageSize",
+    "inputs": {
+      "image": [
+        "110",
+        0
+      ]
+    }
+  },
+  "18": {
+    "class_type": "YczSaveImages",
+    "inputs": {
+      "images": [
+        "14",
+        0
+      ],
+      "filename_prefix": "Ycz/img/ideogram_4.6_dev_edit/ideogram46_22",
+      "format": "webp",
+      "quality": 80,
+      "webp_lossless": false,
+      "webp_method": 4,
+      "save_metadata_json": true,
+      "metadata_text": "Ideogram 4.6 dev (int8) multi-reference edit"
+    },
+    "_meta": {
+      "ycz": {
+        "node": "YczSaveImages",
+        "format": "webp",
+        "image": "ideogram46_22_00001.webp",
+        "width": 1088,
+        "height": 1920,
+        "created_at": "2026-12-11T17:30:54+08:00"
+      },
+      "ycz_text": "Ideogram 4.6 dev (int8) multi-reference edit"
+    }
+  },
+  "100": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "img_00581_.png"
+    },
+    "is_changed": [
+      "5c772260d566efa1575c9a99664def27c5a1c774a396251f11ceae8f2e27ca70"
+    ]
+  },
+  "110": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "100",
+        0
+      ],
+      "resize_type": "stretch to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    }
+  },
+  "101": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "Qwen_image_2.1_00111.png"
+    },
+    "is_changed": [
+      "c65920f0c43e95fa3a6450d3bf57ad040174a03f215b3eadd84bf8582c4e36f8"
+    ]
+  },
+  "111": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "101",
+        0
+      ],
+      "resize_type": "stretch to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    }
+  },
+  "102": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "img__01495_.png"
+    },
+    "is_changed": [
+      "1c16a44b68ff42508eb86229312aa2fc0809c86df77d61b2dcce972bb3cb2d0b"
+    ]
+  },
+  "112": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "102",
+        0
+      ],
+      "resize_type": "stretch to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    }
+  },
+  "103": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "img__00534_.png"
+    },
+    "is_changed": [
+      "e0baca8d4aab5d660365c9edda42925264f58d9290e245d3c32d677a03028102"
+    ]
+  },
+  "113": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "103",
+        0
+      ],
+      "resize_type": "stretch to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    }
+  },
+  "104": {
+    "class_type": "LoadImage",
+    "inputs": {
+      "image": "img__01503_.png"
+    },
+    "is_changed": [
+      "ca4061429c823a0119e8030913a4a3c8a151694d9d9aa2ec5e5e290c98e4d663"
+    ]
+  },
+  "114": {
+    "class_type": "ResizeImageMaskNode",
+    "inputs": {
+      "input": [
+        "104",
+        0
+      ],
+      "resize_type": "stretch to multiple",
+      "resize_type.multiple": 32,
+      "scale_method": "lanczos"
+    }
+  },
+  "7": {
+    "class_type": "Ideogram46MagicPrompt",
+    "inputs": {
+      "clip": [
+        "4",
+        1
+      ],
+      "prompt": [
+        "5",
+        0
+      ],
+      "width": [
+        "60",
+        0
+      ],
+      "height": [
+        "60",
+        1
+      ],
+      "seed": 42,
+      "max_length": 8192,
+      "temperature": 0.7,
+      "top_k": 20,
+      "top_p": 0.8,
+      "images.image1": [
+        "110",
+        0
+      ],
+      "images.image2": [
+        "111",
+        0
+      ],
+      "images.image3": [
+        "112",
+        0
+      ],
+      "images.image4": [
+        "113",
+        0
+      ],
+      "images.image5": [
+        "114",
+        0
+      ]
+    }
+  },
+  "59": {
+    "class_type": "ReferenceMultiLatent",
+    "inputs": {
+      "positive": [
+        "9",
+        0
+      ],
+      "vae": [
+        "3",
+        0
+      ],
+      "resolution": "keep resolution",
+      "images.image0": [
+        "110",
+        0
+      ],
+      "images.image1": [
+        "111",
+        0
+      ],
+      "images.image2": [
+        "112",
+        0
+      ],
+      "images.image3": [
+        "113",
+        0
+      ],
+      "images.image4": [
+        "114",
+        0
+      ]
+    }
+  }
+}

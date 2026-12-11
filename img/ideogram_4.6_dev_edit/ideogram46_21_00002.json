@@ -1,0 +1,2235 @@
+{
+  "id": "73218d46-37a7-4dc9-b1c5-60473c4fa31d",
+  "revision": 0,
+  "last_node_id": 115,
+  "last_link_id": 46,
+  "nodes": [
+    {
+      "id": 1,
+      "type": "UNETLoader",
+      "pos": [
+        100,
+        130
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 0,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": [
+            1,
+            17
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "UNETLoader"
+      },
+      "widgets_values": [
+        "ideogram_4.6_int8_convrot.safetensors",
+        "default"
+      ],
+      "widgets_values_named": {
+        "unet_name": "ideogram_4.6_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    {
+      "id": 2,
+      "type": "CLIPLoader",
+      "pos": [
+        100,
+        342
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 1,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            2,
+            16
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_8b_int8_convrot.safetensors",
+        "ideogram4",
+        "default"
+      ],
+      "widgets_values_named": {
+        "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+        "type": "ideogram4",
+        "device": "default"
+      }
+    },
+    {
+      "id": 3,
+      "type": "VAELoader",
+      "pos": [
+        100,
+        578
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 2,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "VAE",
+          "type": "VAE",
+          "links": [
+            25,
+            30
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAELoader"
+      },
+      "widgets_values": [
+        "flux2-vae.safetensors"
+      ],
+      "widgets_values_named": {
+        "vae_name": "flux2-vae.safetensors"
+      }
+    },
+    {
+      "id": 4,
+      "type": "LoraLoader",
+      "pos": [
+        563.1619997924796,
+        180.56198311241124
+      ],
+      "size": [
+        270,
+        126
+      ],
+      "flags": {},
+      "order": 13,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 1
+        },
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 2
+        }
+      ],
+      "outputs": [
+        {
+          "name": "MODEL",
+          "type": "MODEL",
+          "links": null
+        },
+        {
+          "name": "CLIP",
+          "type": "CLIP",
+          "links": [
+            3
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoraLoader"
+      },
+      "widgets_values": [
+        "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+        0,
+        1
+      ],
+      "widgets_values_named": {
+        "lora_name": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+        "strength_model": 0,
+        "strength_clip": 1
+      }
+    },
+    {
+      "id": 5,
+      "type": "PrimitiveStringMultiline",
+      "pos": [
+        100,
+        766
+      ],
+      "size": [
+        400,
+        200
+      ],
+      "flags": {},
+      "order": 3,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "STRING",
+          "type": "STRING",
+          "links": [
+            4,
+            13
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveStringMultiline"
+      },
+      "widgets_values": [
+        "时尚杂志页，明星模特专访，亚洲顶流女明星参考image1，冷艳高级脸来自image1，湿发背头，金属耳饰，身穿image2的上衣，银色亮片内搭，image3的裤子，左手提image4的手提包，脚上穿着image5的高跟鞋，半身坐姿，直视镜头。顶部左“优创志”，顶部右“2026年9月 总第128期”，左上竖排“封面故事”，大标题“破界而行”，副标题“她的多面人生”，引语“时尚不是追随，是创造。”，小标题“01 东方锋芒”“02 舞台之外”“03 未来边界”，正文“她从不被定义。镜头前，她是冷艳的；镜头后，她是自由的。每一次亮相，都是一次自我更新。”，问答“Q：你如何理解时尚？ A：时尚是表达，不是标签。”，底部“摄影：陈墨 / 造型：林一 / 化妆：王可 / 撰文：周宁”，页码“024-025”，。超写实，8K，高端时尚杂志，中文版，GQ风格，印刷质感，电影级光影。深色背景"
+      ],
+      "widgets_values_named": {
+        "value": "时尚杂志页，明星模特专访，亚洲顶流女明星参考image1，冷艳高级脸来自image1，湿发背头，金属耳饰，身穿image2的上衣，银色亮片内搭，image3的裤子，左手提image4的手提包，脚上穿着image5的高跟鞋，半身坐姿，直视镜头。顶部左“优创志”，顶部右“2026年9月 总第128期”，左上竖排“封面故事”，大标题“破界而行”，副标题“她的多面人生”，引语“时尚不是追随，是创造。”，小标题“01 东方锋芒”“02 舞台之外”“03 未来边界”，正文“她从不被定义。镜头前，她是冷艳的；镜头后，她是自由的。每一次亮相，都是一次自我更新。”，问答“Q：你如何理解时尚？ A：时尚是表达，不是标签。”，底部“摄影：陈墨 / 造型：林一 / 化妆：王可 / 撰文：周宁”，页码“024-025”，。超写实，8K，高端时尚杂志，中文版，GQ风格，印刷质感，电影级光影。深色背景"
+      }
+    },
+    {
+      "id": 6,
+      "type": "PrimitiveBoolean",
+      "pos": [
+        100,
+        1096
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 4,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "BOOLEAN",
+          "type": "BOOLEAN",
+          "links": [
+            12
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "PrimitiveBoolean"
+      },
+      "widgets_values": [
+        true
+      ],
+      "widgets_values_named": {
+        "value": true
+      }
+    },
+    {
+      "id": 7,
+      "type": "Ideogram46MagicPrompt",
+      "pos": [
+        1210,
+        130
+      ],
+      "size": [
+        400,
+        412
+      ],
+      "flags": {},
+      "order": 21,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 3
+        },
+        {
+          "name": "width",
+          "shape": 7,
+          "type": "INT",
+          "link": 42
+        },
+        {
+          "name": "height",
+          "shape": 7,
+          "type": "INT",
+          "link": 46
+        },
+        {
+          "name": "images.image1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 7
+        },
+        {
+          "name": "images.image2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 8
+        },
+        {
+          "name": "images.image3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 9
+        },
+        {
+          "name": "images.image4",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 10
+        },
+        {
+          "name": "images.image5",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 11
+        },
+        {
+          "name": "prompt",
+          "type": "STRING",
+          "widget": {
+            "name": "prompt"
+          },
+          "link": 4
+        },
+        {
+          "name": "images.image6",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "caption",
+          "type": "STRING",
+          "links": [
+            14
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Ideogram46MagicPrompt"
+      },
+      "widgets_values": [
+        "",
+        42,
+        "randomize",
+        8192,
+        0.7,
+        20,
+        0.8
+      ],
+      "widgets_values_named": {
+        "prompt": "",
+        "seed": 42,
+        "control_after_generate": "randomize",
+        "max_length": 8192,
+        "temperature": 0.7,
+        "top_k": 20,
+        "top_p": 0.8
+      }
+    },
+    {
+      "id": 8,
+      "type": "ComfySwitchNode",
+      "pos": [
+        1710,
+        130
+      ],
+      "size": [
+        270,
+        78
+      ],
+      "flags": {},
+      "order": 22,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "on_false",
+          "shape": 7,
+          "type": "STRING",
+          "link": 13
+        },
+        {
+          "name": "on_true",
+          "shape": 7,
+          "type": "STRING",
+          "link": 14
+        },
+        {
+          "name": "switch",
+          "type": "BOOLEAN",
+          "widget": {
+            "name": "switch"
+          },
+          "link": 12
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "STRING",
+          "links": [
+            15
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ComfySwitchNode"
+      },
+      "widgets_values": [
+        false
+      ],
+      "widgets_values_named": {
+        "switch": false
+      }
+    },
+    {
+      "id": 9,
+      "type": "CLIPTextEncode",
+      "pos": [
+        2080,
+        130
+      ],
+      "size": [
+        400,
+        200
+      ],
+      "flags": {},
+      "order": 23,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "clip",
+          "type": "CLIP",
+          "link": 16
+        },
+        {
+          "name": "text",
+          "type": "STRING",
+          "widget": {
+            "name": "text"
+          },
+          "link": 15
+        }
+      ],
+      "outputs": [
+        {
+          "name": "CONDITIONING",
+          "type": "CONDITIONING",
+          "links": [
+            29
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "CLIPTextEncode"
+      },
+      "widgets_values": [
+        ""
+      ],
+      "widgets_values_named": {
+        "text": ""
+      }
+    },
+    {
+      "id": 10,
+      "type": "KSamplerSelect",
+      "pos": [
+        100,
+        1284
+      ],
+      "size": [
+        270,
+        58
+      ],
+      "flags": {},
+      "order": 5,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "SAMPLER",
+          "type": "SAMPLER",
+          "links": [
+            21
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "KSamplerSelect"
+      },
+      "widgets_values": [
+        "euler"
+      ],
+      "widgets_values_named": {
+        "sampler_name": "euler"
+      }
+    },
+    {
+      "id": 11,
+      "type": "RandomNoise",
+      "pos": [
+        100,
+        1472
+      ],
+      "size": [
+        270,
+        82
+      ],
+      "flags": {},
+      "order": 6,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "NOISE",
+          "type": "NOISE",
+          "links": [
+            19
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "RandomNoise"
+      },
+      "widgets_values": [
+        42,
+        "randomize"
+      ],
+      "widgets_values_named": {
+        "noise_seed": 42,
+        "control_after_generate": "randomize"
+      }
+    },
+    {
+      "id": 12,
+      "type": "BasicGuider",
+      "pos": [
+        2950,
+        130
+      ],
+      "size": [
+        140,
+        46
+      ],
+      "flags": {},
+      "order": 25,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "model",
+          "type": "MODEL",
+          "link": 17
+        },
+        {
+          "name": "conditioning",
+          "type": "CONDITIONING",
+          "link": 18
+        }
+      ],
+      "outputs": [
+        {
+          "name": "GUIDER",
+          "type": "GUIDER",
+          "links": [
+            20
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "BasicGuider"
+      }
+    },
+    {
+      "id": 13,
+      "type": "SamplerCustomAdvanced",
+      "pos": [
+        3190,
+        130
+      ],
+      "size": [
+        179.9,
+        106
+      ],
+      "flags": {},
+      "order": 26,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "noise",
+          "type": "NOISE",
+          "link": 19
+        },
+        {
+          "name": "guider",
+          "type": "GUIDER",
+          "link": 20
+        },
+        {
+          "name": "sampler",
+          "type": "SAMPLER",
+          "link": 21
+        },
+        {
+          "name": "sigmas",
+          "type": "SIGMAS",
+          "link": 22
+        },
+        {
+          "name": "latent_image",
+          "type": "LATENT",
+          "link": 23
+        }
+      ],
+      "outputs": [
+        {
+          "name": "output",
+          "type": "LATENT",
+          "links": [
+            24
+          ]
+        },
+        {
+          "name": "denoised_output",
+          "type": "LATENT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "SamplerCustomAdvanced"
+      }
+    },
+    {
+      "id": 14,
+      "type": "VAEDecode",
+      "pos": [
+        3469.9,
+        130
+      ],
+      "size": [
+        140,
+        46
+      ],
+      "flags": {},
+      "order": 27,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "samples",
+          "type": "LATENT",
+          "link": 24
+        },
+        {
+          "name": "vae",
+          "type": "VAE",
+          "link": 25
+        }
+      ],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            28
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "VAEDecode"
+      }
+    },
+    {
+      "id": 15,
+      "type": "Ideogram4Scheduler",
+      "pos": [
+        1210,
+        652
+      ],
+      "size": [
+        270,
+        178
+      ],
+      "flags": {},
+      "order": 19,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "widget": {
+            "name": "width"
+          },
+          "link": 44
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "widget": {
+            "name": "height"
+          },
+          "link": 45
+        }
+      ],
+      "outputs": [
+        {
+          "name": "SIGMAS",
+          "type": "SIGMAS",
+          "links": [
+            22
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "Ideogram4Scheduler"
+      },
+      "widgets_values": [
+        12,
+        1024,
+        1024,
+        1.25,
+        2.25,
+        0.25
+      ],
+      "widgets_values_named": {
+        "steps": 12,
+        "width": 1024,
+        "height": 1024,
+        "mu": 1.25,
+        "std": 2.25,
+        "alpha": 0.25
+      }
+    },
+    {
+      "id": 18,
+      "type": "YczSaveImages",
+      "pos": [
+        3709.9,
+        130
+      ],
+      "size": [
+        400,
+        376
+      ],
+      "flags": {},
+      "order": 28,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "link": 28
+        }
+      ],
+      "outputs": [
+        {
+          "name": "images",
+          "type": "IMAGE",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "YczSaveImages"
+      },
+      "widgets_values": [
+        "Ycz/img/ideogram_4.6_dev_edit/ideogram46_21",
+        "webp",
+        80,
+        6,
+        false,
+        4,
+        "4:2:0",
+        false,
+        "auto",
+        "#FFFFFF",
+        true,
+        "Ideogram 4.6 dev (int8) multi-reference edit",
+        true
+      ],
+      "widgets_values_named": {
+        "filename_prefix": "Ycz/img/ideogram_4.6_dev_edit/ideogram46_21",
+        "format": "webp",
+        "quality": 80,
+        "png_compress_level": 6,
+        "webp_lossless": false,
+        "webp_method": 4,
+        "jpeg_subsampling": "4:2:0",
+        "jpeg_progressive": false,
+        "alpha_mode": "auto",
+        "background_color": "#FFFFFF",
+        "save_metadata_json": true,
+        "metadata_text": "Ideogram 4.6 dev (int8) multi-reference edit",
+        "embed_metadata": true
+      }
+    },
+    {
+      "id": 59,
+      "type": "ReferenceMultiLatent",
+      "pos": [
+        2580,
+        130
+      ],
+      "size": [
+        270,
+        238
+      ],
+      "flags": {},
+      "order": 24,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "link": 29
+        },
+        {
+          "name": "negative",
+          "shape": 7,
+          "type": "CONDITIONING",
+          "link": null
+        },
+        {
+          "name": "vae",
+          "shape": 7,
+          "type": "VAE",
+          "link": 30
+        },
+        {
+          "name": "images.image0",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 31
+        },
+        {
+          "name": "images.image1",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 32
+        },
+        {
+          "name": "images.image2",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 33
+        },
+        {
+          "name": "images.image3",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 34
+        },
+        {
+          "name": "images.image4",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": 35
+        },
+        {
+          "name": "images.image5",
+          "shape": 7,
+          "type": "IMAGE",
+          "link": null
+        }
+      ],
+      "outputs": [
+        {
+          "name": "positive",
+          "type": "CONDITIONING",
+          "links": [
+            18
+          ]
+        },
+        {
+          "name": "negative",
+          "type": "CONDITIONING",
+          "links": null
+        },
+        {
+          "name": "empty_latent",
+          "type": "LATENT",
+          "links": [
+            23
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ReferenceMultiLatent"
+      },
+      "widgets_values": [
+        "keep resolution"
+      ],
+      "widgets_values_named": {
+        "resolution": "keep resolution"
+      }
+    },
+    {
+      "id": 60,
+      "type": "GetImageSize",
+      "pos": [
+        936.773612526807,
+        198.61981532975892
+      ],
+      "size": [
+        140,
+        66
+      ],
+      "flags": {},
+      "order": 20,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "IMAGE",
+          "link": 36
+        }
+      ],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": []
+        },
+        {
+          "name": "batch_size",
+          "type": "INT",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "GetImageSize"
+      }
+    },
+    {
+      "id": 100,
+      "type": "LoadImage",
+      "pos": [
+        43.56072730226114,
+        1605.3106838734373
+      ],
+      "size": [
+        270,
+        314
+      ],
+      "flags": {},
+      "order": 7,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            37
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "img_00581_.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "img_00581_.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 101,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        1916
+      ],
+      "size": [
+        270,
+        314
+      ],
+      "flags": {},
+      "order": 8,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            38
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "Qwen_image_2.1_00111.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "Qwen_image_2.1_00111.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 102,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        2148
+      ],
+      "size": [
+        270,
+        314
+      ],
+      "flags": {},
+      "order": 9,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            39
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "img__01495_.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "img__01495_.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 103,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        2380
+      ],
+      "size": [
+        270,
+        314
+      ],
+      "flags": {},
+      "order": 10,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            40
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "img__00534_.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "img__00534_.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 104,
+      "type": "LoadImage",
+      "pos": [
+        100,
+        2612
+      ],
+      "size": [
+        270,
+        314
+      ],
+      "flags": {},
+      "order": 11,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "IMAGE",
+          "type": "IMAGE",
+          "links": [
+            41
+          ]
+        },
+        {
+          "name": "MASK",
+          "type": "MASK",
+          "links": null
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "LoadImage"
+      },
+      "widgets_values": [
+        "img__01503_.png",
+        "image"
+      ],
+      "widgets_values_named": {
+        "image": "img__01503_.png",
+        "upload": "image"
+      }
+    },
+    {
+      "id": 110,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        600,
+        386
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 14,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 37
+        }
+      ],
+      "outputs": [
+        {
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            7,
+            31,
+            36
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode"
+      },
+      "widgets_values": [
+        "stretch to multiple",
+        32,
+        "lanczos"
+      ],
+      "widgets_values_named": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos"
+      }
+    },
+    {
+      "id": 111,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        600,
+        622
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 15,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 38
+        }
+      ],
+      "outputs": [
+        {
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            8,
+            32
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode"
+      },
+      "widgets_values": [
+        "stretch to multiple",
+        32,
+        "lanczos"
+      ],
+      "widgets_values_named": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos"
+      }
+    },
+    {
+      "id": 112,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        600,
+        858
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 16,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 39
+        }
+      ],
+      "outputs": [
+        {
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            9,
+            33
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode"
+      },
+      "widgets_values": [
+        "stretch to multiple",
+        32,
+        "lanczos"
+      ],
+      "widgets_values_named": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos"
+      }
+    },
+    {
+      "id": 113,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        600,
+        1094
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 17,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 40
+        }
+      ],
+      "outputs": [
+        {
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            10,
+            34
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode"
+      },
+      "widgets_values": [
+        "stretch to multiple",
+        32,
+        "lanczos"
+      ],
+      "widgets_values_named": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos"
+      }
+    },
+    {
+      "id": 114,
+      "type": "ResizeImageMaskNode",
+      "pos": [
+        600,
+        1330
+      ],
+      "size": [
+        270,
+        106
+      ],
+      "flags": {},
+      "order": 18,
+      "mode": 0,
+      "inputs": [
+        {
+          "name": "input",
+          "type": "IMAGE,MASK",
+          "link": 41
+        }
+      ],
+      "outputs": [
+        {
+          "name": "resized",
+          "type": "IMAGE",
+          "links": [
+            11,
+            35
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResizeImageMaskNode"
+      },
+      "widgets_values": [
+        "stretch to multiple",
+        32,
+        "lanczos"
+      ],
+      "widgets_values_named": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos"
+      }
+    },
+    {
+      "id": 115,
+      "type": "ResolutionSelector",
+      "pos": [
+        454.4622947523967,
+        -99.16278777366688
+      ],
+      "size": [
+        270,
+        150
+      ],
+      "flags": {},
+      "order": 12,
+      "mode": 0,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "width",
+          "type": "INT",
+          "links": [
+            42,
+            44
+          ]
+        },
+        {
+          "name": "height",
+          "type": "INT",
+          "links": [
+            45,
+            46
+          ]
+        }
+      ],
+      "properties": {
+        "Node name for S&R": "ResolutionSelector"
+      },
+      "widgets_values": [
+        "9:16 (Portrait Widescreen)",
+        4,
+        8
+      ],
+      "widgets_values_named": {
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "megapixels": 4,
+        "multiple": 8
+      }
+    }
+  ],
+  "links": [
+    [
+      1,
+      1,
+      0,
+      4,
+      0,
+      "MODEL"
+    ],
+    [
+      2,
+      2,
+      0,
+      4,
+      1,
+      "CLIP"
+    ],
+    [
+      12,
+      6,
+      0,
+      8,
+      2,
+      "BOOLEAN"
+    ],
+    [
+      13,
+      5,
+      0,
+      8,
+      0,
+      "STRING"
+    ],
+    [
+      14,
+      7,
+      0,
+      8,
+      1,
+      "STRING"
+    ],
+    [
+      15,
+      8,
+      0,
+      9,
+      1,
+      "STRING"
+    ],
+    [
+      16,
+      2,
+      0,
+      9,
+      0,
+      "CLIP"
+    ],
+    [
+      17,
+      1,
+      0,
+      12,
+      0,
+      "MODEL"
+    ],
+    [
+      18,
+      59,
+      0,
+      12,
+      1,
+      "CONDITIONING"
+    ],
+    [
+      19,
+      11,
+      0,
+      13,
+      0,
+      "NOISE"
+    ],
+    [
+      20,
+      12,
+      0,
+      13,
+      1,
+      "GUIDER"
+    ],
+    [
+      21,
+      10,
+      0,
+      13,
+      2,
+      "SAMPLER"
+    ],
+    [
+      22,
+      15,
+      0,
+      13,
+      3,
+      "SIGMAS"
+    ],
+    [
+      23,
+      59,
+      2,
+      13,
+      4,
+      "LATENT"
+    ],
+    [
+      24,
+      13,
+      0,
+      14,
+      0,
+      "LATENT"
+    ],
+    [
+      25,
+      3,
+      0,
+      14,
+      1,
+      "VAE"
+    ],
+    [
+      28,
+      14,
+      0,
+      18,
+      0,
+      "IMAGE"
+    ],
+    [
+      36,
+      110,
+      0,
+      60,
+      0,
+      "IMAGE"
+    ],
+    [
+      37,
+      100,
+      0,
+      110,
+      0,
+      "IMAGE"
+    ],
+    [
+      38,
+      101,
+      0,
+      111,
+      0,
+      "IMAGE"
+    ],
+    [
+      39,
+      102,
+      0,
+      112,
+      0,
+      "IMAGE"
+    ],
+    [
+      40,
+      103,
+      0,
+      113,
+      0,
+      "IMAGE"
+    ],
+    [
+      41,
+      104,
+      0,
+      114,
+      0,
+      "IMAGE"
+    ],
+    [
+      3,
+      4,
+      1,
+      7,
+      0,
+      "CLIP"
+    ],
+    [
+      7,
+      110,
+      0,
+      7,
+      3,
+      "IMAGE"
+    ],
+    [
+      8,
+      111,
+      0,
+      7,
+      4,
+      "IMAGE"
+    ],
+    [
+      9,
+      112,
+      0,
+      7,
+      5,
+      "IMAGE"
+    ],
+    [
+      10,
+      113,
+      0,
+      7,
+      6,
+      "IMAGE"
+    ],
+    [
+      11,
+      114,
+      0,
+      7,
+      7,
+      "IMAGE"
+    ],
+    [
+      4,
+      5,
+      0,
+      7,
+      8,
+      "STRING"
+    ],
+    [
+      29,
+      9,
+      0,
+      59,
+      0,
+      "CONDITIONING"
+    ],
+    [
+      30,
+      3,
+      0,
+      59,
+      2,
+      "VAE"
+    ],
+    [
+      31,
+      110,
+      0,
+      59,
+      3,
+      "IMAGE"
+    ],
+    [
+      32,
+      111,
+      0,
+      59,
+      4,
+      "IMAGE"
+    ],
+    [
+      33,
+      112,
+      0,
+      59,
+      5,
+      "IMAGE"
+    ],
+    [
+      34,
+      113,
+      0,
+      59,
+      6,
+      "IMAGE"
+    ],
+    [
+      35,
+      114,
+      0,
+      59,
+      7,
+      "IMAGE"
+    ],
+    [
+      42,
+      115,
+      0,
+      7,
+      1,
+      "INT"
+    ],
+    [
+      44,
+      115,
+      0,
+      15,
+      0,
+      "INT"
+    ],
+    [
+      45,
+      115,
+      1,
+      15,
+      1,
+      "INT"
+    ],
+    [
+      46,
+      115,
+      1,
+      7,
+      2,
+      "INT"
+    ]
+  ],
+  "groups": [],
+  "config": {},
+  "extra": {
+    "ds": {
+      "scale": 0.9229599817706455,
+      "offset": [
+        340.8778109631471,
+        456.95684855643236
+      ]
+    },
+    "frontendVersion": "1.59.11",
+    "VHS_latentpreview": false,
+    "VHS_latentpreviewrate": 0,
+    "VHS_MetadataImage": true,
+    "VHS_KeepIntermediate": true
+  },
+  "version": 0.4,
+  "seed_widgets": {
+    "7": 1,
+    "11": 0
+  },
+  "prompt": {
+    "1": {
+      "inputs": {
+        "unet_name": "ideogram_4.6_int8_convrot.safetensors",
+        "weight_dtype": "default"
+      },
+      "class_type": "UNETLoader",
+      "_meta": {
+        "title": "UNet加载器"
+      }
+    },
+    "2": {
+      "inputs": {
+        "clip_name": "qwen3vl_8b_int8_convrot.safetensors",
+        "type": "ideogram4",
+        "device": "default"
+      },
+      "class_type": "CLIPLoader",
+      "_meta": {
+        "title": "加载CLIP"
+      }
+    },
+    "3": {
+      "inputs": {
+        "vae_name": "flux2-vae.safetensors"
+      },
+      "class_type": "VAELoader",
+      "_meta": {
+        "title": "加载VAE"
+      }
+    },
+    "4": {
+      "inputs": {
+        "lora_name": "qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors",
+        "strength_model": 0.0,
+        "strength_clip": 1.0,
+        "model": [
+          "1",
+          0
+        ],
+        "clip": [
+          "2",
+          0
+        ]
+      },
+      "class_type": "LoraLoader",
+      "_meta": {
+        "title": "加载LoRA"
+      }
+    },
+    "5": {
+      "inputs": {
+        "value": "时尚杂志页，明星模特专访，亚洲顶流女明星参考image1，冷艳高级脸来自image1，湿发背头，金属耳饰，身穿image2的上衣，银色亮片内搭，image3的裤子，左手提image4的手提包，脚上穿着image5的高跟鞋，半身坐姿，直视镜头。顶部左“优创志”，顶部右“2026年9月 总第128期”，左上竖排“封面故事”，大标题“破界而行”，副标题“她的多面人生”，引语“时尚不是追随，是创造。”，小标题“01 东方锋芒”“02 舞台之外”“03 未来边界”，正文“她从不被定义。镜头前，她是冷艳的；镜头后，她是自由的。每一次亮相，都是一次自我更新。”，问答“Q：你如何理解时尚？ A：时尚是表达，不是标签。”，底部“摄影：陈墨 / 造型：林一 / 化妆：王可 / 撰文：周宁”，页码“024-025”，。超写实，8K，高端时尚杂志，中文版，GQ风格，印刷质感，电影级光影。深色背景"
+      },
+      "class_type": "PrimitiveStringMultiline",
+      "_meta": {
+        "title": "字符串（多行）"
+      }
+    },
+    "6": {
+      "inputs": {
+        "value": true
+      },
+      "class_type": "PrimitiveBoolean",
+      "_meta": {
+        "title": "布尔值"
+      }
+    },
+    "7": {
+      "inputs": {
+        "prompt": [
+          "5",
+          0
+        ],
+        "seed": 42,
+        "max_length": 8192,
+        "temperature": 0.7,
+        "top_k": 20,
+        "top_p": 0.8,
+        "clip": [
+          "4",
+          1
+        ],
+        "width": [
+          "115",
+          0
+        ],
+        "height": [
+          "115",
+          1
+        ],
+        "images.image1": [
+          "110",
+          0
+        ],
+        "images.image2": [
+          "111",
+          0
+        ],
+        "images.image3": [
+          "112",
+          0
+        ],
+        "images.image4": [
+          "113",
+          0
+        ],
+        "images.image5": [
+          "114",
+          0
+        ]
+      },
+      "class_type": "Ideogram46MagicPrompt",
+      "_meta": {
+        "title": "Ideogram 4.6 Magic Prompt"
+      }
+    },
+    "8": {
+      "inputs": {
+        "switch": [
+          "6",
+          0
+        ],
+        "on_false": [
+          "5",
+          0
+        ],
+        "on_true": [
+          "7",
+          0
+        ]
+      },
+      "class_type": "ComfySwitchNode",
+      "_meta": {
+        "title": "切换"
+      }
+    },
+    "9": {
+      "inputs": {
+        "text": [
+          "8",
+          0
+        ],
+        "clip": [
+          "2",
+          0
+        ]
+      },
+      "class_type": "CLIPTextEncode",
+      "_meta": {
+        "title": "CLIP文本编码"
+      }
+    },
+    "10": {
+      "inputs": {
+        "sampler_name": "euler"
+      },
+      "class_type": "KSamplerSelect",
+      "_meta": {
+        "title": "K采样器选择"
+      }
+    },
+    "11": {
+      "inputs": {
+        "noise_seed": 42
+      },
+      "class_type": "RandomNoise",
+      "_meta": {
+        "title": "随机噪波"
+      }
+    },
+    "12": {
+      "inputs": {
+        "model": [
+          "1",
+          0
+        ],
+        "conditioning": [
+          "59",
+          0
+        ]
+      },
+      "class_type": "BasicGuider",
+      "_meta": {
+        "title": "基本引导器"
+      }
+    },
+    "13": {
+      "inputs": {
+        "noise": [
+          "11",
+          0
+        ],
+        "guider": [
+          "12",
+          0
+        ],
+        "sampler": [
+          "10",
+          0
+        ],
+        "sigmas": [
+          "15",
+          0
+        ],
+        "latent_image": [
+          "59",
+          2
+        ]
+      },
+      "class_type": "SamplerCustomAdvanced",
+      "_meta": {
+        "title": "自定义采样器（高级）"
+      }
+    },
+    "14": {
+      "inputs": {
+        "samples": [
+          "13",
+          0
+        ],
+        "vae": [
+          "3",
+          0
+        ]
+      },
+      "class_type": "VAEDecode",
+      "_meta": {
+        "title": "VAE解码"
+      }
+    },
+    "15": {
+      "inputs": {
+        "steps": 12,
+        "width": [
+          "115",
+          0
+        ],
+        "height": [
+          "115",
+          1
+        ],
+        "mu": 1.25,
+        "std": 2.25,
+        "alpha": 0.25
+      },
+      "class_type": "Ideogram4Scheduler",
+      "_meta": {
+        "title": "Ideogram 4 调度器"
+      }
+    },
+    "18": {
+      "inputs": {
+        "filename_prefix": "Ycz/img/ideogram_4.6_dev_edit/ideogram46_21",
+        "format": "webp",
+        "quality": 80,
+        "png_compress_level": 6,
+        "webp_lossless": false,
+        "webp_method": 4,
+        "jpeg_subsampling": "4:2:0",
+        "jpeg_progressive": false,
+        "alpha_mode": "auto",
+        "background_color": "#FFFFFF",
+        "save_metadata_json": true,
+        "metadata_text": "Ideogram 4.6 dev (int8) multi-reference edit",
+        "embed_metadata": true,
+        "images": [
+          "14",
+          0
+        ]
+      },
+      "class_type": "YczSaveImages",
+      "_meta": {
+        "title": "Save Images (Ycz 多格式)"
+      }
+    },
+    "59": {
+      "inputs": {
+        "resolution": "keep resolution",
+        "positive": [
+          "9",
+          0
+        ],
+        "vae": [
+          "3",
+          0
+        ],
+        "images.image0": [
+          "110",
+          0
+        ],
+        "images.image1": [
+          "111",
+          0
+        ],
+        "images.image2": [
+          "112",
+          0
+        ],
+        "images.image3": [
+          "113",
+          0
+        ],
+        "images.image4": [
+          "114",
+          0
+        ]
+      },
+      "class_type": "ReferenceMultiLatent",
+      "_meta": {
+        "title": "设置参考多潜空间"
+      }
+    },
+    "60": {
+      "inputs": {
+        "image": [
+          "110",
+          0
+        ]
+      },
+      "class_type": "GetImageSize",
+      "_meta": {
+        "title": "获取图像尺寸"
+      }
+    },
+    "100": {
+      "inputs": {
+        "image": "img_00581_.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载图像"
+      },
+      "is_changed": [
+        "5c772260d566efa1575c9a99664def27c5a1c774a396251f11ceae8f2e27ca70"
+      ]
+    },
+    "101": {
+      "inputs": {
+        "image": "Qwen_image_2.1_00111.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载图像"
+      },
+      "is_changed": [
+        "c65920f0c43e95fa3a6450d3bf57ad040174a03f215b3eadd84bf8582c4e36f8"
+      ]
+    },
+    "102": {
+      "inputs": {
+        "image": "img__01495_.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载图像"
+      },
+      "is_changed": [
+        "1c16a44b68ff42508eb86229312aa2fc0809c86df77d61b2dcce972bb3cb2d0b"
+      ]
+    },
+    "103": {
+      "inputs": {
+        "image": "img__00534_.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载图像"
+      },
+      "is_changed": [
+        "e0baca8d4aab5d660365c9edda42925264f58d9290e245d3c32d677a03028102"
+      ]
+    },
+    "104": {
+      "inputs": {
+        "image": "img__01503_.png"
+      },
+      "class_type": "LoadImage",
+      "_meta": {
+        "title": "加载图像"
+      },
+      "is_changed": [
+        "ca4061429c823a0119e8030913a4a3c8a151694d9d9aa2ec5e5e290c98e4d663"
+      ]
+    },
+    "110": {
+      "inputs": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos",
+        "input": [
+          "100",
+          0
+        ]
+      },
+      "class_type": "ResizeImageMaskNode",
+      "_meta": {
+        "title": "调整图像/掩码大小"
+      }
+    },
+    "111": {
+      "inputs": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos",
+        "input": [
+          "101",
+          0
+        ]
+      },
+      "class_type": "ResizeImageMaskNode",
+      "_meta": {
+        "title": "调整图像/掩码大小"
+      }
+    },
+    "112": {
+      "inputs": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos",
+        "input": [
+          "102",
+          0
+        ]
+      },
+      "class_type": "ResizeImageMaskNode",
+      "_meta": {
+        "title": "调整图像/掩码大小"
+      }
+    },
+    "113": {
+      "inputs": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos",
+        "input": [
+          "103",
+          0
+        ]
+      },
+      "class_type": "ResizeImageMaskNode",
+      "_meta": {
+        "title": "调整图像/掩码大小"
+      }
+    },
+    "114": {
+      "inputs": {
+        "resize_type": "stretch to multiple",
+        "resize_type.multiple": 32,
+        "scale_method": "lanczos",
+        "input": [
+          "104",
+          0
+        ]
+      },
+      "class_type": "ResizeImageMaskNode",
+      "_meta": {
+        "title": "调整图像/掩码大小"
+      }
+    },
+    "115": {
+      "inputs": {
+        "aspect_ratio": "9:16 (Portrait Widescreen)",
+        "megapixels": 4.0,
+        "multiple": 8
+      },
+      "class_type": "ResolutionSelector",
+      "_meta": {
+        "title": "分辨率选择器"
+      }
+    }
+  },
+  "text": "Ideogram 4.6 dev (int8) multi-reference edit",
+  "ycz": {
+    "node": "YczSaveImages",
+    "format": "webp",
+    "image": "ideogram46_21_00002.webp",
+    "width": 1088,
+    "height": 1920,
+    "created_at": "2026-12-11T17:37:29+08:00"
+  }
+}
