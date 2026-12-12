@@ -1,0 +1,937 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>0.5B 激活参数把图片重画成 SVG：Unlimited-SVG 本地实测，图标能直接用，复杂插画会画到"复读"</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --card: #f8fafc;
+    --border: #e2e8f0;
+    --accent: #0891b2;
+    --accent2: #7c3aed;
+    --text: #1e293b;
+    --muted: #64748b;
+    --code-bg: #f1f5f9;
+    --green: #059669;
+    --red: #dc2626;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(8,145,178,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(5,150,105,0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .grid-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(8,145,178,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(8,145,178,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tag {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .tag-codex { background: rgba(8,145,178,0.12); color: var(--accent); border: 1px solid rgba(8,145,178,0.3); }
+  .tag-llama { background: rgba(124,58,237,0.12); color: var(--accent2); border: 1px solid rgba(124,58,237,0.3); }
+  .tag-local { background: rgba(5,150,105,0.12); color: var(--green); border: 1px solid rgba(5,150,105,0.3); }
+  .tags { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  h1 {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.4;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 1.05rem;
+    font-style: italic;
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 56px 0 20px;
+    padding-left: 16px;
+    border-left: 3px solid var(--accent);
+    color: #0f172a;
+  }
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 36px 0 14px;
+    color: var(--accent);
+  }
+  p { margin: 14px 0; color: var(--text); }
+  .intro-box {
+    background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(8,145,178,0.08));
+    border: 1px solid rgba(124,58,237,0.2);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .intro-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--accent2), var(--accent));
+  }
+  .success-box {
+    background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(0,229,255,0.08));
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .success-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--green), var(--accent));
+  }
+  .warn-box {
+    background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(239,68,68,0.06));
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .warn-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, #f59e0b, var(--red));
+  }
+  .quote {
+    border-left: 3px solid var(--accent2);
+    padding: 16px 20px;
+    margin: 24px 0;
+    background: rgba(124,58,237,0.06);
+    border-radius: 0 8px 8px 0;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .quote strong { color: var(--accent); font-style: normal; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    overflow-x: auto;
+    position: relative;
+  }
+  pre::before {
+    content: 'ENV';
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    opacity: 0.5;
+  }
+  pre.cmd::before { content: 'CMD'; }
+  pre.log::before { content: 'LOG'; }
+  pre.xml::before { content: 'SVG'; }
+  pre code {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.86rem;
+    color: var(--accent);
+    line-height: 1.7;
+    white-space: pre;
+  }
+  .cmd-line { color: #f472b6; }
+  .flag { color: var(--green); }
+  .val { color: #fbbf24; }
+  .err { color: var(--red); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  th {
+    background: rgba(0,229,255,0.08);
+    color: var(--accent);
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 11px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+  tr:hover td { background: rgba(0,229,255,0.03); }
+  .check { color: var(--green); }
+  .cross { color: var(--red); }
+  ul, ol { margin: 14px 0 14px 22px; }
+  li { margin: 8px 0; }
+  .bullet-ok { color: var(--green); font-weight: bold; }
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer h2 { text-align: left; margin-top: 0; }
+  .ref-list { list-style: none; margin: 16px 0; padding: 0; }
+  .ref-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .ref-list li:last-child { border-bottom: none; }
+  .glow-line {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    margin: 48px 0;
+    border-radius: 2px;
+  }
+  .img-show { text-align: center; margin: 24px 0; }
+  .img-show img {
+    max-width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+  }
+  .img-show .cap {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .section-note {
+    background: rgba(124,58,237,0.06);
+    border: 1px solid rgba(124,58,237,0.15);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .section-note strong { color: var(--accent2); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    h1 { font-size: 1.5rem; }
+    .container { padding: 24px 16px 60px; }
+    table { font-size: 0.78rem; }
+    th, td { padding: 8px 9px; }
+    pre code { font-size: 0.76rem; }
+  }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="container">
+
+<header>
+  <div class="tags">
+    <span class="tag tag-codex">Unlimited-SVG</span>
+    <span class="tag tag-llama">0.5B 激活 MoE</span>
+    <span class="tag tag-local">图转矢量 SVG</span>
+  </div>
+  <h1>0.5B 激活参数把图片重画成 SVG：Unlimited-SVG 本地实测，图标能直接用，复杂插画会画到"复读"</h1>
+  <p class="subtitle">百度开源的 Unlimited-SVG 只有 3.34B 参数、每次激活约 0.5B，却能把一张 2048×2048 的图直接"重画"成结构化 SVG——带 defs、渐变、语义化 id，最长能吐 3 万 token。我用 <strong>19 张</strong>不同类型的图在 4090D 上跑了一整轮：图标和 Logo 几乎 1:1 还原，3 分钟出一张；二次元平涂插画能到 MS-SSIM 0.90；连中文的"光合作用"四个字都能当成路径画出来——但字一多就崩，实景照片则只能给你一张"意象版"。</p>
+</header>
+
+<h2>写在前面：为什么我盯上了"图转 SVG"</h2>
+
+<p>位图天生有天花板：</p>
+
+<ul>
+  <li><strong>放大就糊</strong>——1080p 的图标拉到 4K 直接变马赛克</li>
+  <li><strong>改不动</strong>——想换个主色、改个圆角，只能回炉重画</li>
+  <li><strong>体积不划算</strong>——一个纯色圆角矩形也要几十 KB</li>
+</ul>
+
+<p>SVG 恰好相反：无损缩放、能用文本编辑器改、能按 CSS 改色。问题是<strong>怎么把位图变成 SVG</strong>。</p>
+
+<p>老办法有两条路，都不太顺：</p>
+
+<ol>
+  <li><strong>人手描</strong>——质量最好，但一张复杂图能耗掉半天</li>
+  <li><strong>自动描摹（potrace / Illustrator 图像描摹）</strong>——快，但结果是"色块拼贴"：一堆无意义的 path，边缘锯齿、颜色带断阶，谈不上可编辑</li>
+</ol>
+
+<p>Unlimited-SVG 走的是第三条路：<strong>让多模态模型先"看懂"这张图，再用矢量图元把它重画一遍</strong>。所以它输出的不是色块堆，而是有结构的东西——<code>radialGradient id="backlight"</code>、<code>g id="hanging-hair"</code> 这种命名，人一眼能看懂，也真的能改。</p>
+
+<div class="intro-box">
+  <p>这篇就把整套流程跑一遍，看看它到底能不能干活。</p>
+</div>
+
+<div class="glow-line"></div>
+
+<h2>Unlimited-SVG 是什么？</h2>
+
+<p>官方定位很明确：<strong>用 0.5B 激活参数，把任意图片重画成结构化、可编辑的 SVG</strong>。</p>
+
+<table>
+  <thead><tr><th>项</th><th>值</th></tr></thead>
+  <tbody>
+    <tr><td>模型</td><td><code>baidu/Unlimited-SVG</code>（基于 DeepSeek-OCR 架构）</td></tr>
+    <tr><td>总参数</td><td>3.34B（BF16，单文件 6.67GB）</td></tr>
+    <tr><td><strong>每 token 激活</strong></td><td><strong>约 0.5B</strong></td></tr>
+    <tr><td>语言模型</td><td>12 层 MoE，64 路由专家 + 2 共享专家，每 token 选 6 个</td></tr>
+    <tr><td>视觉侧</td><td>DeepEncoder（SAM-B + CLIP-L），<strong>2048×2048 压成约 1K 视觉 token</strong></td></tr>
+    <tr><td>输入尺寸</td><td>2048×2048 全局视图，<strong>不切图</strong></td></tr>
+    <tr><td>输出上限</td><td>3 万 token 的 SVG</td></tr>
+    <tr><td>上下文</td><td>32K</td></tr>
+    <tr><td>许可证</td><td>MIT</td></tr>
+  </tbody>
+</table>
+
+<p>它的关键设计就两条，正好对应"生成复杂 SVG"这个场景的两头：</p>
+
+<p><strong>输入端压缩</strong>：一张 2048² 的图，普通 ViT 切 patch 能吃掉上万 token，解码还没开始上下文就满了。DeepEncoder 把它压到约 1K 个视觉 token，小字、细线、坐标位置还能保住。</p>
+
+<p><strong>解码端稀疏</strong>：完整 SVG 动辄上万 token，属于长上下文重灾区。MoE 每 token 只激活 0.5B，所以"吐 3 万 token"这件事在消费级显卡上才跑得动。</p>
+
+<div class="quote">
+  <strong>一句话</strong>：视觉前缀尽量短 + 激活计算尽量少，长输出的账才算得过来。
+</div>
+
+<div class="glow-line"></div>
+
+<h2>在 4090D 上把它跑起来</h2>
+
+<h3>第一步：拉权重</h3>
+
+<p>模型挂在 HF 上，国内直接走镜像：</p>
+
+<pre class="cmd"><code><span class="cmd-line">$env:HF_ENDPOINT</span>="https://hf-mirror.com"
+<span class="cmd-line">hf download</span> baidu/Unlimited-SVG --local-dir ai_test\models\Unlimited_SVG</code></pre>
+
+<p>6.67GB 单文件，网速正常十几分钟。</p>
+
+<h3>第二步：环境（这里有个坑）</h3>
+
+<p>模型自带 <code>"transformers_version": "4.46.3"</code>，我主环境是 transformers 5.17。直接装会打架，所以单开一个虚拟环境，复用系统里的 torch 2.8 + CUDA 12.8：</p>
+
+<pre class="cmd"><code><span class="cmd-line">python -m venv</span> --system-site-packages ai_test\venvs\unlimited_svg
+ai_test\venvs\unlimited_svg\Scripts\python.exe -m pip install `
+  transformers==4.46.3 tokenizers==0.20.3 addict==2.4.0 easydict==1.14</code></pre>
+
+<h3>第三步：跑第一张图，连踩三个坑</h3>
+
+<pre class="log"><code><span class="err">ModuleNotFoundError</span>: No module named 'easydict'</code></pre>
+
+<div class="section-note">
+  <strong>坑 1</strong>：模型代码懒加载 <code>easydict</code> / <code>addict</code>，官方依赖列表里有，但镜像 venv 里得自己补。
+</div>
+
+<pre class="log"><code><span class="err">AttributeError</span>: 'NoneType' object has no attribute 'get'</code></pre>
+
+<div class="warn-box">
+  <p><strong>坑 2（最隐蔽）</strong>：镜像下载的 <code>model-00001-of-000001.safetensors</code> 没有 metadata，transformers 里 <code>metadata.get("format")</code> 直接炸。官方脚本里其实写了兼容分支——检测到 metadata 为空就退回 <code>state_dict=load_file(...)</code> 手动加载。</p>
+</div>
+
+<pre class="log"><code><span class="err">ValueError</span>: not enough values to unpack (expected 3, got 2)</code></pre>
+
+<div class="section-note">
+  <strong>坑 3（自己挖的）</strong>：<code>np.histogramdd</code> 算三通道直方图只返回 <code>(H, edges)</code> 两个值，我写成了 <code>h, _, _ = ...</code>。跟模型无关，但正好说明"给输出打分"这步也得自己写对。
+</div>
+
+<p>三个坑绕完就能跑了。</p>
+
+<p>全部绕过后，加载日志长这样：</p>
+
+<pre class="log"><code>[load] 3.34B params, 15.2s, VRAM 6.31 GB</code></pre>
+
+<p><strong>15 秒加载完，显存只占 6.3GB</strong>——这就是 0.5B 激活的含金量，24G 卡上还能顺手开个浏览器。</p>
+
+<h3>第四步：按官方 pipeline 喂图</h3>
+
+<p>几个必须照做的细节，少一个结果就变味：</p>
+
+<table>
+  <thead><tr><th>要点</th><th>做法</th><th>不这么做的后果</th></tr></thead>
+  <tbody>
+    <tr><td>输入画布</td><td><code>ImageOps.pad</code> 到 2048×2048，居中贴灰底 (127,127,127)</td><td>长宽比变形、边缘出黑框</td></tr>
+    <tr><td>切图</td><td><strong>关掉</strong>，<code>crop_mode=False</code></td><td>视觉 token 翻好几倍，直接超上下文</td></tr>
+    <tr><td>透明通道</td><td>先合成到白底</td><td>alpha 被当成黑色，整张图糊成黑块</td></tr>
+    <tr><td>解码</td><td><code>do_sample=False</code>、<code>repetition_penalty=1</code>、<code>no_repeat_ngram_size=0</code></td><td>结果不稳定，或提前截断</td></tr>
+    <tr><td>上限</td><td><code>max_new_tokens=30000</code></td><td>复杂图根本画不完</td></tr>
+  </tbody>
+</table>
+
+<div class="glow-line"></div>
+
+<h2>测试设计：19 张图，7 类难度</h2>
+
+<p>我把测试用例做成了一套可复跑的套件：<code>ai_test/test_suite/svg_trace/</code>，用例写在 <code>cases.json</code> 里（稳定 id + 每张图的推荐温度），输入固定目录、输出固定目录、指标全自动算。</p>
+
+<table>
+  <thead><tr><th>类别</th><th>用例</th><th>考察点</th></tr></thead>
+  <tbody>
+    <tr><td><strong>图标 / Logo</strong></td><td><code>img_00370_</code>（玻璃拟态图标）、<code>img_00378_</code>（三角 Logo）、<code>img_00394_</code>（彩虹环 Logo）</td><td>规整几何、圆角、渐变、字形</td></tr>
+    <tr><td><strong>3D 材质静物</strong></td><td><code>ComfyUI_13436_</code>（水晶猫）、<code>AnimateDiff_00169</code>（流线雕塑）</td><td>透明折射、高光、柔光过渡</td></tr>
+    <tr><td><strong>角色 / 生物</strong></td><td><code>ComfyUI_00070_</code>（暗黑魔女）、<code>IPAdapter_00263_</code>（二次元少女）、<code>ComfyUI_08303_</code>（龙首）</td><td>发丝羽毛、肤色层次、弱边缘</td></tr>
+    <tr><td><strong>复杂插画场景</strong></td><td><code>ComfyUI_08282_</code>（纸雕巨龙）、<code>ComfyUI_00743_</code>（机械马）</td><td>背景分层、云雾渐变、色彩数量控制</td></tr>
+    <tr><td><strong>实景照片</strong></td><td><code>Qwen_image_2.1_00092</code>（西湖荷塘雾天）</td><td>大面积碎细节、极低对比远山</td></tr>
+    <tr><td><strong>水墨 / 传统绘画</strong></td><td><code>Qwen_image_2.1_00096</code>（黄山松）</td><td>细线密度、留白、宣纸质感</td></tr>
+    <tr><td><strong>中文文字信息图</strong></td><td><code>img_00016_</code>（手绘"光合作用"图解）</td><td>汉字字形能不能被"画"出来、版式守不守规矩</td></tr>
+    <tr><td><strong>写实人像 / 平涂插画</strong></td><td><code>img_00023</code>、<code>img_00024</code>、<code>img_00407</code>、<code>img_00410</code>、<code>img_00411</code>、<code>img_00457</code></td><td>皮肤高光、金属浮雕、发丝与线材纹理</td></tr>
+  </tbody>
+</table>
+
+<p>每张图除了 SVG，还会产出光栅化结果和四个客观指标：</p>
+
+<table>
+  <thead><tr><th>指标</th><th>怎么算</th><th>看什么</th></tr></thead>
+  <tbody>
+    <tr><td><strong>PSNR</strong></td><td>灰度 MSE</td><td>像素级还原度，受整体明暗影响大</td></tr>
+    <tr><td><strong>MS-SSIM</strong></td><td>1/2/4 三级块平均 SSIM</td><td>结构相似度，更接近人眼</td></tr>
+    <tr><td><strong>边缘 F1</strong></td><td>Canny 边缘 + 5×5 膨胀容差</td><td>线条位置对不对（允许 2px 抖动）</td></tr>
+    <tr><td><strong>颜色相似度</strong></td><td>RGB 8×8×8 直方图余弦</td><td>配色跑没跑偏</td></tr>
+  </tbody>
+</table>
+
+<div class="warn-box">
+  <p><strong>先说清楚</strong>：SVG 是"重绘"不是"压缩"，PSNR/SSIM 只能当<strong>稳定性参考</strong>，不能当画质结论。真正要看的是：结构立不立得住、配色一不一致、放大还清不清楚、代码改不改得动。</p>
+</div>
+
+<div class="glow-line"></div>
+
+<h2>实测结果（第一批 10 张，T=0）：7 张出图，3 张画不完</h2>
+
+<table>
+  <thead><tr><th>#</th><th>图片</th><th>类别</th><th>耗时</th><th>输出 token</th><th>tok/s</th><th>SVG</th><th>元素</th><th>path</th><th>PSNR</th><th>MS-SSIM</th><th>边缘F1</th><th>颜色</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>AnimateDiff_00169</td><td>3D 抽象人像</td><td>810s</td><td>18364</td><td>22.7</td><td>39.6 KB</td><td>393</td><td>278</td><td>11.9</td><td>0.624</td><td>0.587</td><td>0.926</td></tr>
+    <tr><td>2</td><td>ComfyUI_00070_</td><td>暗黑奇幻角色</td><td>1202s</td><td>27638</td><td>23.0</td><td>63.8 KB</td><td>711</td><td>559</td><td>7.8</td><td class="cross">0.004</td><td class="cross">0.000</td><td>0.341</td></tr>
+    <tr><td>3</td><td>ComfyUI_00743_</td><td>写实科幻生物</td><td>1412s</td><td>30000</td><td>21.2</td><td class="cross">截断</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+    <tr><td>4</td><td>ComfyUI_08282_</td><td>纸雕风插画</td><td>1416s</td><td>30000</td><td>21.2</td><td class="cross">截断</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+    <tr><td>5</td><td>ComfyUI_08303_</td><td>龙首特写</td><td>560s</td><td>12531</td><td>22.4</td><td>29.9 KB</td><td>336</td><td>210</td><td>9.7</td><td>0.475</td><td>0.599</td><td>0.995</td></tr>
+    <tr><td>6</td><td>ComfyUI_13436_</td><td>水晶材质静物</td><td>748s</td><td>17006</td><td>22.7</td><td>39.9 KB</td><td>407</td><td>268</td><td>8.9</td><td>0.460</td><td>0.759</td><td>0.261</td></tr>
+    <tr><td>7</td><td>img_00370_</td><td>玻璃拟态图标</td><td class="check"><strong>113s</strong></td><td class="check"><strong>2703</strong></td><td>23.9</td><td>7.7 KB</td><td>100</td><td>18</td><td class="check"><strong>17.8</strong></td><td class="check"><strong>0.854</strong></td><td class="check"><strong>0.856</strong></td><td>0.975</td></tr>
+    <tr><td>8</td><td>img_00378_</td><td>3D 几何 Logo</td><td>270s</td><td>6427</td><td>23.9</td><td>18.2 KB</td><td>216</td><td>60</td><td class="check"><strong>18.3</strong></td><td>0.803</td><td>0.535</td><td>0.937</td></tr>
+    <tr><td>9</td><td>img_00394_</td><td>3D 彩虹 Logo</td><td>257s</td><td>6341</td><td>24.7</td><td>18.3 KB</td><td>211</td><td>57</td><td class="check"><strong>18.6</strong></td><td>0.630</td><td>0.602</td><td>0.946</td></tr>
+    <tr><td>10</td><td>IPAdapter_00263_</td><td>二次元人像插画</td><td>1318s</td><td>30000</td><td>22.8</td><td class="cross">截断</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td><td>-</td></tr>
+  </tbody>
+</table>
+
+<p><strong>第一批 10 张、18.1 万输出 token、135 分钟</strong>，平均 <strong>22.9 tok/s</strong>。</p>
+
+<p>四条结论先放这里：</p>
+
+<ol>
+  <li><strong>图越"矢量原生"，效果越好、越快</strong>。图标/Logo 组平均 213 秒、5157 token，PSNR 18.3、MS-SSIM 0.76、颜色相似度 0.95——这一档是"能直接用"的水平。</li>
+  <li><strong>速度几乎恒定</strong>。从 2703 token 的图标到 30000 token 的插画，全程 21~30 tok/s，没有"越写越慢"。</li>
+  <li><strong>失败不是"画得丑"，是"画不完"</strong>。3 张图都撞到 30000 token 天花板，输出里连 <code>&lt;/svg&gt;</code> 都没有。</li>
+  <li><strong>温度比模型更关键</strong>。这 4 张有问题的图，把温度从 0 抬到 0.6 重跑，<strong>4 张全部变成可用结果</strong>，token 反而更少。</li>
+</ol>
+
+<p>先看总览——<strong>19 张图的最终结果</strong>（每张取效果最好的那轮，问题图用 T=0.6 的产物）：</p>
+
+<div class="img-show">
+  <img src="grid_all.png" alt="19 张图的 SVG 光栅化总览">
+  <span class="cap">第 1 行：流线雕塑 / 暗黑魔女 / 机械马 / 纸雕巨龙 / 龙首 · 第 2 行：水晶猫 / 玻璃图标 / 三角 Logo / 彩虹 Logo / 二次元少女 · 第 3 行：西湖荷塘 / 黄山松 / 光合作用图解 / 红发人像 / 紫发人像 · 第 4 行：彩虹线材 / 绿底线材 / 黑发人像 / 黄发二次元</span>
+</div>
+
+<div class="glow-line"></div>
+
+<h2>分类细看</h2>
+
+<h3>一、图标与 Logo：这一档真的能直接用</h3>
+
+<p><strong>玻璃拟态图标</strong>（<code>img_00370_</code>，2703 token / 18 条 path / 13 个渐变）：</p>
+
+<div class="img-show">
+  <img src="cmp_08.png" alt="玻璃拟态图标：原图 vs SVG">
+  <span class="cap">左：原图（含 pad 灰边）　右：SVG 光栅化结果</span>
+</div>
+
+<p>这个结果我看了两遍才确认是模型生成的。圆角矩形的内高光、外描边、底部的环形阴影、中间那个"双环 + 小人"的白色图形，全都对上了。更关键的是<strong>它是可编辑的</strong>：</p>
+
+<pre class="xml"><code>&lt;radialGradient id="backgroundLight" cx="50%" cy="48%" r="70%"&gt;
+  &lt;stop offset="0" stop-color="#102b4b"/&gt;
+  &lt;stop offset=".65" stop-color="#0d1c35"/&gt;
+  &lt;stop offset="1" stop-color="#0d192e"/&gt;
+&lt;/radialGradient&gt;
+&lt;linearGradient id="rim" x1="0" y1="0" x2="0" y2="1"&gt;
+  &lt;stop stop-color="#dce9f0"/&gt;
+  &lt;stop offset=".25" stop-color="#8bb9d0"/&gt;
+  &lt;stop offset=".6" stop-color="#3978b5"/&gt;
+  &lt;stop offset="1" stop-color="#2b65a8"/&gt;
+&lt;/linearGradient&gt;</code></pre>
+
+<p><code>id</code> 直接写成 <code>backgroundLight</code>、<code>rim</code>、<code>panel</code>、<code>loop</code>、<code>loopShade</code>——这不是随机命名，是模型理解了"哪块是边框、哪块是面板、哪块是环"。想换个主色，改 <code>linearGradient</code> 的 <code>stop-color</code> 就行，不用重新描。</p>
+
+<p><strong>三角 Logo</strong>（<code>img_00378_</code>，6427 token / 26 个渐变）：</p>
+
+<div class="img-show">
+  <img src="cmp_09.png" alt="三角 3D Logo：原图 vs SVG">
+  <span class="cap">主体三角环、莫比乌斯带、AI 字形都在，绿色丝带整条丢了</span>
+</div>
+
+<p>主体三角环、蓝色莫比乌斯带、右下角白色 <code>AI</code> 字形都在，26 个渐变把 3D 的圆角高光撑起来了。<strong>扣分点是左下那条绿色丝带整条丢了</strong>——模型把注意力全给了红色主环，次要元素被"简化"掉了。</p>
+
+<p><strong>彩虹环 Logo</strong>（<code>img_00394_</code>，6341 token / 28 个渐变 / 75 处 opacity）：</p>
+
+<div class="img-show">
+  <img src="cmp_10.png" alt="彩虹环 3D Logo：原图 vs SVG">
+  <span class="cap">高饱和纯色块本来就最适合矢量，色相过渡基本还原</span>
+</div>
+
+<p>高饱和纯色块本来最适合矢量，色相过渡也基本还原，紫色段被压短了一点，整体观感在线。</p>
+
+<div class="success-box">
+  <p><strong>这一档的总结</strong>：结构规整、区域边界清楚的图，模型能把"分层"想明白。<strong>产出直接能进 Figma / 前端</strong>，改色改圆角都是分钟级的事。</p>
+</div>
+
+<h3>二、3D 材质与静物：结构对了，光影靠渐变硬凑</h3>
+
+<p><strong>水晶玻璃猫</strong>（<code>ComfyUI_13436_</code>，17006 token / 268 条 path）：</p>
+
+<div class="img-show">
+  <img src="cmp_06.png" alt="水晶玻璃猫：原图 vs SVG">
+  <span class="cap">全透明材质：轮廓、腿部反光、尾部环状高光、地面投影都被画出来了</span>
+</div>
+
+<p>这张是我最没指望的一张——全透明材质，靠折射和高光表现形体，本质上没有"颜色"，只有"亮暗关系"。结果模型用 268 条 path 把轮廓、腿部反光、尾部环状高光、地面投影全画出来了，<strong>"玻璃感"居然站住了</strong>。</p>
+
+<p>但它的<strong>颜色相似度只有 0.26</strong>——因为背景那层灰蓝渐变被整体抬亮了，SVG 渲染出来的底比原图浅一档。这说明模型对"大面积低对比渐变"的把握还不稳。</p>
+
+<p><strong>流线雕塑</strong>（<code>AnimateDiff_00169</code>，18364 token / 393 元素 / <strong>210 种颜色</strong>）：</p>
+
+<div class="img-show">
+  <img src="cmp_01.png" alt="流线雕塑：原图 vs SVG">
+  <span class="cap">本轮颜色数最多的一张，彩色线材被简化成色带</span>
+</div>
+
+<p>这是本轮颜色数最多的一张。脸部结构和发丝的走向是对的，但彩色线材的"细密编织"被简化成了色带——远看像，近看就露馅。MS-SSIM 0.62、边缘 F1 0.59，属于"意象化重绘"。</p>
+
+<h3>三、角色与生物：线条能对，细节会丢</h3>
+
+<p><strong>龙首特写</strong>（<code>ComfyUI_08303_</code>，12531 token）：</p>
+
+<div class="img-show">
+  <img src="cmp_05.png" alt="龙首特写：原图 vs SVG">
+  <span class="cap">颜色相似度 0.995，本轮最高</span>
+</div>
+
+<p>配色几乎完美（<strong>颜色相似度 0.995</strong>，本轮最高），轮廓、鳍片、颈部的橙绿过渡都在。但鳞片纹理被抽象成点阵色块，眼睛的高光偏了位置。<strong>远看很唬人，放大就心疼。</strong></p>
+
+<p><strong>暗黑魔女</strong>（<code>ComfyUI_00070_</code>，27638 token / 559 条 path）——这张是<strong>最值得说的一张失败</strong>：</p>
+
+<div class="img-show">
+  <img src="cmp_02_t0.png" alt="暗黑魔女 T=0：原图 vs SVG">
+  <span class="cap">T=0 贪心解码：最后一步用全画布矩形把自己涂成一片深蓝</span>
+</div>
+
+<p>它其实"画完了"，输出了 63.8KB、559 条 path、711 个元素。但有两处硬伤：</p>
+
+<ol>
+  <li><strong>XML 不合法</strong>：少了一个 <code>&lt;/g&gt;</code>，<code>ElementTree</code> 直接报 <code>mismatched tag: line 705</code>。补 1 个闭合标签就能过。</li>
+  <li><strong>最后一步把自己涂没了</strong>：末尾 <code>&lt;g id="hanging-hair"&gt;</code> 里全是 <code>M0 0H1024V1024H0Z</code> 这种<strong>铺满整块画布</strong>的矩形，一层层盖上去，最后 <code>fill="#0a0b1b"</code> 直接把画面涂成一片深蓝。</li>
+</ol>
+
+<p>所以这张 MS-SSIM 0.004、边缘 F1 0——<strong>不是画得差，是成品报废</strong>。</p>
+
+<div class="warn-box">
+  <p><strong>教训</strong>：能生成合法 XML ≠ 成品可用。一定要加一步"渲染回来跟原图比一比"的自动校验，不然你会拿到一个 63KB 打开全黑的 SVG。</p>
+</div>
+
+<h3>四、贪心解码会"复读"：3 张图跑满 3 万 token 也没收尾</h3>
+
+<p>3 张失败图（<code>ComfyUI_00743_</code> 机械马、<code>ComfyUI_08282_</code> 纸雕巨龙、<code>IPAdapter_00263_</code> 二次元少女）全都撞满 30000 token，输出尾部是这样的：</p>
+
+<pre class="xml"><code>&lt;path d="M0 0 0 0 0 0 0 0Z" fill="#0a1b2b"/&gt;
+&lt;path d="M0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 ...Z" fill="#0a1b2b"/&gt;
+
+&lt;path fill="#f8e4b8" d="M678 255 678 255 678 255 678 255 678 255 ...Z"/&gt;</code></pre>
+
+<p><strong>坐标在同一个点反复写几百遍</strong>——典型的贪心解码死循环。而且它不会自己停，只会一路写到 token 上限，最后连 <code>&lt;/svg&gt;</code> 都没有。</p>
+
+<p>这不是模型不会画，是解码策略的问题。官方 README 其实提前写了这个坑：</p>
+
+<div class="quote">
+  CAD、图表这类需要精确一致的图：温度压到 0~0.3；<strong>自然场景和照片：温度提到 0.5~0.8，避免重复循环，让笔触更丰富。</strong>
+</div>
+
+<p>我第一轮为了稳定，全用 <code>temperature=0</code>（贪心），于是自然场景类集体翻车。</p>
+
+<div class="glow-line"></div>
+
+<h2>温度消融：4 张有问题的图，升温后 4 张全救回来</h2>
+
+<p>把上面 4 张有问题的图（含那张"被自己涂黑"的暗黑魔女）用 <strong><code>temperature=0.6</code></strong> 重跑一遍，其余参数完全不动：</p>
+
+<table>
+  <thead><tr><th>图片</th><th>T=0 结果</th><th>T=0.6 结果</th><th>变化</th></tr></thead>
+  <tbody>
+    <tr><td>ComfyUI_00070_（暗黑魔女）</td><td>27638 token / 63.8KB / MS-SSIM <span class="cross">0.004</span>（涂黑报废）</td><td>13579 token / 32.6KB / MS-SSIM <span class="check">0.587</span></td><td>token -51%，图能看了</td></tr>
+    <tr><td>ComfyUI_00743_（机械马）</td><td>30000 token / <span class="cross">截断无 SVG</span></td><td>14282 token / MS-SSIM <span class="check">0.717</span></td><td>从"画不完"到"能出图"</td></tr>
+    <tr><td>ComfyUI_08282_（纸雕巨龙）</td><td>30000 token / <span class="cross">截断无 SVG</span></td><td>21615 token / MS-SSIM <span class="check">0.611</span></td><td>从"画不完"到"能出图"</td></tr>
+    <tr><td>IPAdapter_00263_（二次元少女）</td><td>30000 token / <span class="cross">截断无 SVG</span></td><td>14473 token / MS-SSIM <span class="check">0.805</span></td><td>本轮最高，线条还在</td></tr>
+  </tbody>
+</table>
+
+<p><strong>4 张全部拿到合法 SVG、全部能渲染、token 还平均少了 46%。</strong></p>
+
+<p><strong>① 暗黑魔女：T=0.6</strong></p>
+
+<div class="img-show">
+  <img src="cmp_02.png" alt="暗黑魔女 T=0.6：原图 vs SVG">
+  <span class="cap">翅膀羽毛、骷髅面具眼窝高光、胸甲反射都在，深色长发走向也保住了</span>
+</div>
+
+<p>翅膀的羽毛层次、骷髅面具的眼窝高光、胸甲的镜面反射都在，深色长发的走向也保住了。对比 T=0 那张"一片深蓝"，这已经不是同一个模型的表现了。</p>
+
+<p><strong>② 机械马：T=0.6</strong></p>
+
+<div class="img-show">
+  <img src="cmp_03.png" alt="机械马 T=0.6：原图 vs SVG">
+  <span class="cap">水晶多面体被拆成一块块多边形，关节、鬃毛、草地分层画出来</span>
+</div>
+
+<p>这张我是真没想到——水晶多面体的折射面被一块块拆成了独立多边形，马的关节、鬃毛、草地都分层画出来了。背景云雾用大块渐变铺过去，属于"矢量插画"的正确解法。</p>
+
+<p><strong>③ 纸雕巨龙：T=0.6</strong></p>
+
+<div class="img-show">
+  <img src="cmp_04.png" alt="纸雕巨龙 T=0.6：原图 vs SVG">
+  <span class="cap">466 个元素 / 344 种颜色，龙首、小人物、山峦、水面全在</span>
+</div>
+
+<p>466 个元素、344 种颜色，纸雕的层层羽片被近似成一圈圈彩色色带，龙首、小人物、山峦、水面全在。<strong>这张已经可以直接当海报底图用。</strong></p>
+
+<p><strong>④ 二次元少女：T=0.6</strong></p>
+
+<div class="img-show">
+  <img src="cmp_07.png" alt="二次元少女 T=0.6：原图 vs SVG">
+  <span class="cap">MS-SSIM 0.805，本轮所有图里最高</span>
+</div>
+
+<p>画面最"干净"的一张：黑发、白 T、灰披肩、背后的同心圆线条，几乎是照着画的。肤色过渡被简化成两三个色阶，但整体气质对了——MS-SSIM 0.805 是本轮所有图里最高的。</p>
+
+<div class="success-box">
+  <p><strong>这一节的结论比整篇文章都重要</strong>：Unlimited-SVG 的"翻车"多数不是能力问题，是采样参数问题。自然场景/插画用贪心解码 ≈ 主动触发复读机；<strong>0.5~0.8 的温度区间才是它的正常工作状态</strong>。反过来，CAD、图表、图标这类需要几何精确的图，仍然应该压在 0~0.3。</p>
+</div>
+
+<div class="glow-line"></div>
+
+<h2>补测：又加了 9 张，把"实景照片 / 水墨 / 中文文字"也塞进来</h2>
+
+<p>第一批 10 张偏 AI 插画，说服力不够。所以我把输入扩到 19 张，专门补了四类最容易翻车的图：<strong>真实照片、水墨山水、中文文字信息图、写实人像</strong>。用例写在 <code>cases.json</code> 里，每张图带自己的推荐温度。</p>
+
+<table>
+  <thead><tr><th>ID</th><th>图片</th><th>类别</th><th>T</th><th>token</th><th>SVG</th><th>元素</th><th>PSNR</th><th>MS-SSIM</th><th>颜色</th></tr></thead>
+  <tbody>
+    <tr><td>c11</td><td>Qwen_image_2.1_00092</td><td>实景照片（西湖荷塘）</td><td>0.6</td><td>15713</td><td>43.5 KB</td><td>518</td><td>9.3</td><td class="cross">0.113</td><td>0.405</td></tr>
+    <tr><td>c12</td><td>Qwen_image_2.1_00096</td><td>水墨山水（黄山松）</td><td>0.6</td><td>12209</td><td>30.6 KB</td><td>299</td><td>8.5</td><td class="cross">0.150</td><td>0.240</td></tr>
+    <tr><td>c13</td><td>img_00016_</td><td>中文图文信息图</td><td>0.6</td><td>5190</td><td>13.0 KB</td><td>126</td><td>14.6</td><td>0.736</td><td>0.723</td></tr>
+    <tr><td>c14</td><td>img_00023</td><td>写实人像（红发金属）</td><td>0.6</td><td>24577</td><td>58.7 KB</td><td>547</td><td>14.2</td><td>0.754</td><td>0.509</td></tr>
+    <tr><td>c15</td><td>img_00024</td><td>写实人像（紫发地球）</td><td>0.6</td><td>17544</td><td>42.4 KB</td><td>531</td><td>15.6</td><td>0.510</td><td>0.680</td></tr>
+    <tr><td>c16</td><td>img_00407</td><td>人像 + 彩虹线材</td><td>0.6</td><td>23887</td><td>57.9 KB</td><td>589</td><td>14.3</td><td class="cross">0.361</td><td>0.982</td></tr>
+    <tr><td>c17</td><td>img_00410</td><td>人像 + 彩虹线材（绿底）</td><td>0.6</td><td>21913</td><td>54.8 KB</td><td>735</td><td>13.2</td><td>0.656</td><td>0.399</td></tr>
+    <tr><td>c18</td><td>img_00411</td><td>写实人像（黑发白底）</td><td>0.6</td><td>28921</td><td>69.3 KB</td><td>622</td><td>8.8</td><td>0.512</td><td>0.905</td></tr>
+    <tr><td>c19</td><td>img_00457</td><td>二次元插画（黄发）</td><td>0.4</td><td>17273</td><td>41.8 KB</td><td>482</td><td class="check"><strong>19.2</strong></td><td class="check"><strong>0.899</strong></td><td class="check"><strong>0.998</strong></td></tr>
+  </tbody>
+</table>
+
+<p><strong>9 张全部出图</strong>，加起来 19 张、29.5 万 token、平均 25.6 tok/s。</p>
+
+<h3>① 实景照片：构图全对，指标最低</h3>
+
+<div class="img-show">
+  <img src="cmp_11.png" alt="西湖荷塘：原图 vs SVG">
+  <span class="cap">雷峰塔、断桥、垂柳、满池荷叶都在——但 MS-SSIM 只有 0.113</span>
+</div>
+
+<p>这张是 1920×1088 的真照片：远处雷峰塔、断桥、两边垂柳、满池荷叶。SVG 里<strong>该有的全都有了</strong>——塔在中间偏左、桥横在湖面、柳树垂到水里、荷叶铺满前景，连荷叶上的小凸起都是一个个独立椭圆。</p>
+
+<p>但它的 <strong>MS-SSIM 只有 0.113</strong>，是全轮最低。两个原因：</p>
+
+<ol>
+  <li><strong>非方图 pad 之后，模型只在"照片区域"作画</strong>，pad 出来的灰边在 SVG 里变成留白 → 两张图在像素上根本对不齐。</li>
+  <li>荷叶这种"碎细节"必然被简化成一圈圈椭圆。</li>
+</ol>
+
+<div class="warn-box">
+  <p>所以看这类结果的指标会严重低估它。<strong>要指标好看，先自己把图裁成正方形</strong>；要视觉效果，直接看渲染图就行。</p>
+</div>
+
+<h3>② 水墨山水：被"矢量化"成了插画</h3>
+
+<div class="img-show">
+  <img src="cmp_12.png" alt="黄山松：原图 vs SVG">
+  <span class="cap">枝干结构、远山层次、云雾渐变、落日位置都还原了，但笔触被抹平</span>
+</div>
+
+<p>松树的枝干结构、远山的层次、云雾的渐变、落日的位置，都还原了。但<strong>"水墨"这个味道没保住</strong>——松针被简化成一片片小扇形，笔触的干湿浓淡被抹平成纯色块。</p>
+
+<p>结果不丑，但它是<strong>"水墨风矢量插画"</strong>，不是水墨。想保留笔触，这条路走不通。</p>
+
+<h3>③ 中文文字图：字能"画"出来，但字一多就崩</h3>
+
+<p>这是本轮最有意思的一条，也是唯一需要跑第二次的：</p>
+
+<table>
+  <thead><tr><th>尝试</th><th>温度</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>第一次</td><td>0.1</td><td><span class="cross">30000 token 打满、只有 17 条 path、没有 <code>&lt;/svg&gt;</code></span>——尾部是 <code>0 0 0 0 0 ...</code> 的复读</td></tr>
+    <tr><td>第二次</td><td>0.6</td><td>5190 token / 176 秒 / 13.0 KB / 126 元素，<span class="check"><strong>完整出图</strong></span></td></tr>
+  </tbody>
+</table>
+
+<div class="img-show">
+  <img src="cmp_13.png" alt="光合作用信息图：原图 vs SVG">
+  <span class="cap">方框、箭头、图标、版式全对；底部"植物的能量工厂"糊成了"植物▮▮量工厂"</span>
+</div>
+
+<p>二次结果相当惊人：三个圆角方框、三条箭头、三个小图标（蓝瓶、土里发芽、黄色小太阳）、下方的大号标题框，版式一个不错。文字的处理分成两套：</p>
+
+<ul>
+  <li><strong>小标签用了真的文字元素</strong>，还带 <code>data-ocr</code> 标注：</li>
+</ul>
+
+<pre class="xml"><code>&lt;text x="165" y="657" font-size="53" letter-spacing="1" data-ocr="吸收阳光"&gt;吸收阳光&lt;/text&gt;
+&lt;text x="515" y="657" font-size="53" letter-spacing="1" data-ocr="吸收水分"&gt;吸收水分&lt;/text&gt;
+&lt;text x="852" y="657" font-size="52" letter-spacing="1" data-ocr="释放氧气"&gt;释放氧气&lt;/text&gt;</code></pre>
+
+<div class="success-box">
+  <p>这三行是<strong>可选中、可搜索、可改字</strong>的真文字——继承自 DeepSeek-OCR，模型知道"这里应该是一段文字"。</p>
+</div>
+
+<ul>
+  <li><strong>大标题是拿路径描出来的</strong>：主标题"光合作用"四个字基本能用，但底部那个"植物的能量工厂"糊成了"植物▮▮量工厂"——<strong>笔画一多，路径就叠在一起</strong>。</li>
+</ul>
+
+<div class="warn-box">
+  <p><strong>结论</strong>：它能把汉字当图形画，但不保证字形正确。要精确的文字，还是得自己用 <code>&lt;text&gt;</code> 重排。</p>
+</div>
+
+<h3>④ 写实人像与平涂插画：这里有一条分水岭</h3>
+
+<p>同样是人物，结果差距极大：</p>
+
+<p><strong>最好的一张</strong>——二次元黄发少女（T=0.4）：</p>
+
+<div class="img-show">
+  <img src="cmp_19.png" alt="二次元黄发：原图 vs SVG">
+  <span class="cap">PSNR 19.2 / MS-SSIM 0.899 / 颜色相似度 0.998，全轮最佳</span>
+</div>
+
+<p><strong>PSNR 19.2、MS-SSIM 0.899、颜色相似度 0.998</strong>，全轮最佳。白底、平涂、干净描边，这类"本来就是矢量感"的画，模型几乎是照着画的。</p>
+
+<p><strong>中等偏上</strong>——红发金属人像（c14，547 元素）与紫发侧脸（c15，531 元素）：</p>
+
+<div class="img-show">
+  <img src="cmp_14.png" alt="红发金属人像：原图 vs SVG">
+  <span class="cap">金属浮雕肩饰用密集路径一点点堆出来，整体色调偏暖一档</span>
+</div>
+
+<p>金属浮雕肩饰是用密集路径一点点堆出来的，五官和发流都在，但整体色调偏暖一档；紫发那张的"发光星球"被简化成一个紫色圆。</p>
+
+<p><strong>翻车的一张</strong>——彩虹线材人像（c16，589 元素）：</p>
+
+<div class="img-show">
+  <img src="cmp_16.png" alt="彩虹线材人像：原图 vs SVG">
+  <span class="cap">脸部左右不对称，右眼整个糊掉——纹理即形体，简化任何一层都会塌</span>
+</div>
+
+<p>脸部左右不对称，右眼整个糊掉。原因很清楚：<strong>这张图的"纹理就是形体"</strong>——彩虹线材的走向同时承担了轮廓、明暗和材质，简化任何一层都会塌。同系列的绿底版（c17，735 元素）因为分区更清楚，反而好得多。</p>
+
+<p><strong>还有一张值得记</strong>——黑发白底（c18，622 元素）：</p>
+
+<div class="img-show">
+  <img src="cmp_18.png" alt="黑发白底人像：原图 vs SVG">
+  <span class="cap">模型写出了重复属性导致 XML 非法，用 repair_svg 去掉重复项后才渲染出来</span>
+</div>
+
+<p>它写出了一个<strong>重复属性</strong>（<code>duplicate attribute</code>），XML 直接不合法，用套件里的 <code>repair_svg</code> 去掉重复项后才渲染出来。画面本身不错：飞散的发丝是一根根路径，蓝色绸缎的褶皱也分了层。</p>
+
+<div class="success-box">
+  <p><strong>分水岭很清楚</strong>：<strong>平涂 + 边界清晰 → 接近 1:1</strong>；<strong>写实 + 纹理即形体 → 意象化重绘</strong>。</p>
+</div>
+
+<div class="glow-line"></div>
+
+<h2>性能数据：稳定 25 左右 tok/s，显存 12.7GB</h2>
+
+<table>
+  <thead><tr><th>指标</th><th>数值</th></tr></thead>
+  <tbody>
+    <tr><td>加载耗时</td><td>15.2 秒（6.67GB 权重）</td></tr>
+    <tr><td>常驻显存</td><td>6.3 GB</td></tr>
+    <tr><td>生成期峰值显存</td><td><strong>12.67 GB</strong></td></tr>
+    <tr><td>生成速度</td><td><strong>21.2 ~ 30.5 tok/s</strong>（19 张平均 25.6）</td></tr>
+    <tr><td>单图耗时</td><td>113 秒（图标）~ 1416 秒（复杂插画）</td></tr>
+    <tr><td>单图输出</td><td>2703 ~ 30000 token</td></tr>
+    <tr><td>SVG 体积</td><td>7.7 KB ~ 69.3 KB</td></tr>
+  </tbody>
+</table>
+
+<p>几点观察：</p>
+
+<ul>
+  <li><strong>速度不随长度衰减</strong>。3 万 token 的那几张依然是 21 tok/s，说明 MoE 路由和 KV cache 都稳。</li>
+  <li><strong>显存峰值几乎不变</strong>（12.67GB，每张都一样），因为瓶颈在视觉侧的 2048² 编码，不在输出长度。</li>
+  <li><strong>EOS 会提前停</strong>。图标 2703 token 就自己收尾了，不会硬凑到 3 万。</li>
+  <li><strong>升温还能省时间</strong>。T=0.6 那 4 张平均 702 秒，比 T=0 的 1337 秒快了近一半——因为它不再空转着写重复坐标。</li>
+  <li>如果追求吞吐，官方给了 vLLM 方案（<code>cudagraph_mode: FULL_DECODE_ONLY</code>、<code>max-num-seqs 1</code>），但需要改 vllm 里的 <code>deepseek_ocr.py</code> 把 <code>BASE_SIZE/IMAGE_SIZE</code> 改成 2048、<code>CROP_MODE=False</code>——这个改动不做，效果会明显变差。</li>
+</ul>
+
+<div class="glow-line"></div>
+
+<h2>优点与不足</h2>
+
+<h3>优点</h3>
+
+<table>
+  <thead><tr><th>优点</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><strong>真·结构化输出</strong></td><td>有 defs、渐变、语义化分组，不是色块拼贴，人能读懂能改</td></tr>
+    <tr><td><strong>0.5B 激活就够</strong></td><td>3.34B 总量、12.7GB 显存、23 tok/s，单张 4090D 就能跑</td></tr>
+    <tr><td><strong>长输出不衰减</strong></td><td>3 万 token 全程稳定，速度不掉</td></tr>
+    <tr><td><strong>几何图接近 1:1</strong></td><td>图标/Logo 档 PSNR 18.3、颜色相似度 0.95，可直接进设计流程</td></tr>
+    <tr><td><strong>平涂插画也能接近 1:1</strong></td><td>二次元黄发那张 PSNR 19.2 / MS-SSIM 0.899 / 颜色 0.998，全轮最佳</td></tr>
+    <tr><td><strong>认得出"这是文字"</strong></td><td>小标签直接输出 <code>&lt;text data-ocr="吸收阳光"&gt;</code>，可选中、可搜索、可改字</td></tr>
+    <tr><td><strong>调温就能救回来</strong></td><td>问题图升温到 0.6，4 张全可用，token 还少 46%</td></tr>
+    <tr><td><strong>完全本地</strong></td><td>图片不出门，UI 稿、内部图表放心喂</td></tr>
+    <tr><td><strong>MIT 许可</strong></td><td>商用友好</td></tr>
+  </tbody>
+</table>
+
+<h3>不足</h3>
+
+<table>
+  <thead><tr><th>不足</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><strong>默认贪心会复读</strong></td><td>自然场景用 <code>temperature=0</code> 极易写重复坐标，撞满 3 万 token 还没闭合</td></tr>
+    <tr><td><strong>输出恒为 1024×1024</strong></td><td>输入被 pad 成正方形，非方图会带灰边，画布比例信息丢了</td></tr>
+    <tr><td><strong>细节是"意象"不是"还原"</strong></td><td>鳞片、发丝、编织结构会被抽象成色带/点阵</td></tr>
+    <tr><td><strong>会生成"合法但报废"的图</strong></td><td>末尾用全画布矩形涂黑、漏闭合标签、写重复属性——必须自动校验/修复</td></tr>
+    <tr><td><strong>温度要按图调</strong></td><td>一套参数打天下不行，CAD 低温柔、照片高温</td></tr>
+    <tr><td><strong>中文文字不保真</strong></td><td>小标签会输出真 <code>&lt;text&gt;</code>，大标题走路径描字形，笔画多的字会叠糊</td></tr>
+    <tr><td><strong>颜色指标在大留白图上失真</strong></td><td>非方图 pad 出的灰边会主导直方图，颜色相似度不能单看</td></tr>
+    <tr><td><strong>依赖钉死在 4.46.3</strong></td><td>和主环境 transformers 5.x 冲突，必须独立 venv</td></tr>
+  </tbody>
+</table>
+
+<div class="glow-line"></div>
+
+<h2>给你的建议</h2>
+
+<table>
+  <thead><tr><th>场景</th><th>建议</th></tr></thead>
+  <tbody>
+    <tr><td><strong>图标 / Logo / UI 元素</strong></td><td><strong>首选</strong>。这一档可以直接用，改色改圆角即可，1~5 分钟出图</td></tr>
+    <tr><td><strong>二次元 / 平涂插画</strong></td><td>也好用（MS-SSIM 0.90），温度 0.3~0.5，基本能当上色稿</td></tr>
+    <tr><td><strong>线稿 / 流程图 / 图表</strong></td><td>好用，但温度压到 0~0.3，保证几何和文字位置</td></tr>
+    <tr><td><strong>照片 / 复杂插画</strong></td><td>温度提到 0.5~0.8，接受"意象化重绘"，别指望像素级还原</td></tr>
+    <tr><td><strong>带中文文字的图</strong></td><td><strong>别指望字全对</strong>。保留 <code>&lt;text&gt;</code> 的那几处可用，路径描的大字要人工重排</td></tr>
+    <tr><td><strong>非正方形图片</strong></td><td>先自己裁成方形再喂，避免灰边进入 SVG</td></tr>
+    <tr><td><strong>生产落地</strong></td><td>一定要加"渲染回来比一比"的自动验收（PSNR/MS-SSIM/是否闭合），不合格就重试</td></tr>
+    <tr><td><strong>追求吞吐</strong></td><td>上 vLLM，但记得改 <code>BASE_SIZE=2048</code>、<code>CROP_MODE=False</code></td></tr>
+    <tr><td><strong>要精确还原</strong></td><td>别用生成模型，用 CAD 导出或人工重绘；这条路是"重画"，不是"矢量化"</td></tr>
+  </tbody>
+</table>
+
+<div class="glow-line"></div>
+
+<h2>总结：0.5B 激活跑通"图转矢量"，会调温就够用</h2>
+
+<p>回到开头的问题：<strong>Unlimited-SVG 能不能干活？</strong></p>
+
+<div class="success-box">
+  <p><strong>能，而且比预期更好用——前提是温度别给 0。</strong></p>
+  <p>图标、Logo、UI 元素、二次元平涂插画这一类"矢量原生"的图，结构对、配色对、代码可编辑，几分钟一张，完全本地。照片、写实插画这一类"像素原生"的图，它给的是<strong>意象化重绘</strong>——用贪心解码会复读翻车，但把温度抬到 0.6，四张"废片"全部变成能用的矢量插画。中文文字图介于两者之间：<strong>它知道那里是文字，也会真的写 &lt;text&gt;，但大字字形不保真。</strong></p>
+</div>
+
+<p>19 张图跑下来，只有 1 张真失败（文字图 T=0.1 那次跑废了，升温后反而成功），其余全部拿到可渲染的 SVG。</p>
+
+<p>这次实测让我确认了两件事。</p>
+
+<p><strong>第一，"图转 SVG"的瓶颈从来不是显存，而是"长输出 + 视觉细节"这两笔账。</strong> Unlimited-SVG 的解法很干脆——输入端把 2048² 压到 1K token，解码端每 token 只激活 0.5B。两边一省，3 万 token 的 SVG 才第一次变得"在本地跑得起"。</p>
+
+<p><strong>第二，采样参数比模型规模更能决定成败，而图的类型比参数更能决定上限。</strong> 同一张图、同一个模型，<code>temperature=0</code> 输出一片纯色废稿，<code>temperature=0.6</code> 输出一张能当海报的矢量插画；而同为人物，平涂的二次元能到 MS-SSIM 0.90，写实到"纹理即形体"的人像就只剩 0.36。贪心解码在长输出上不是"更稳"，而是"更容易死循环"。</p>
+
+<p>至于它的短板，都指向同一个事实：<strong>它是在"重画"，不是在"描摹"</strong>。所以它会做取舍——丢掉一条绿色丝带、把鳞片抽象成点阵、把玻璃的高光换成渐变、把"植物的能量工厂"写成"植物▮▮量工厂"。这些取舍在图标上几乎看不出来，在复杂插画和文字上就藏不住。</p>
+
+<div class="quote">
+  <strong>矢量化的下一站，不是"更像位图"，而是"更像设计稿"。</strong> Unlimited-SVG 在图标这一档已经摸到门了；在插画这一档，它给的是一套"可继续编辑的草稿"；在文字这一档，它至少证明了"文字也是结构"——这其实比一张完美的位图更有用。
+</div>
+
+<div class="glow-line"></div>
+
+<footer>
+  <h2>参考资料</h2>
+  <ul class="ref-list">
+    <li><a href="https://github.com/baidu/Unlimited-SVG" target="_blank">Unlimited-SVG 开源项目</a> — 官方代码与推理脚本</li>
+    <li><a href="https://hf-mirror.com/baidu/Unlimited-SVG" target="_blank">baidu/Unlimited-SVG 模型权重</a> — hf-mirror 镜像</li>
+    <li><a href="https://github.com/deepseek-ai/DeepSeek-OCR" target="_blank">DeepSeek-OCR</a> — 底座架构来源</li>
+    <li>本地测试套件：<code>ai_test/test_suite/svg_trace/</code>（run_svg_trace.py / _common.py / cases.json）</li>
+    <li>产物目录：<code>ai_test/output/unlimited_svg/</code></li>
+  </ul>
+</footer>
+
+</div>
+</body>
+</html>
