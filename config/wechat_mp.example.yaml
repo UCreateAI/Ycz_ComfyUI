@@ -11,6 +11,8 @@
 #   author        作者，≤16 字，可留空
 #   cover         默认封面（相对仓库根或绝对路径）；留空则用正文第一张图，自动裁 900x383
 #   source_url    「阅读原文」链接，可留空
+#   github        文末附带的仓库地址；留空则自动用 git remote origin 推断
+#   article_footer true = 文末附加「GitHub 地址 + githubfast.com 克隆命令」，默认 true
 #   auto_publish  true = 建完草稿后立即群发（不可撤销），默认 false
 #
 # 凭据优先级（高 → 低）：
@@ -25,6 +27,8 @@ accounts:
     author: 优创造智能
     cover: ""
     source_url: ""
+    github: "https://github.com/UCreateAI/Ycz_ComfyUI"
+    article_footer: true
     auto_publish: false
 
   # 多账号示例：按同样格式继续追加即可

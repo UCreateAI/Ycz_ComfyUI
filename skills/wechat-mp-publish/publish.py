@@ -29,6 +29,7 @@ import io
 import json
 import os
 import re
+import subprocess
 import sys
 import time
 from pathlib import Path
@@ -94,10 +95,11 @@ INLINE_STYLES = {
     "ol": "margin:.8em 0;padding-left:1.4em;",
     "li": "margin:.35em 0;line-height:1.8;font-size:16px;color:#3f3f3f;",
     "table": "border-collapse:collapse;width:100%;font-size:14px;margin:1.2em 0;",
-    "th": "border:1px solid #e3e6ea;padding:8px 10px;background:#f7f8fa;font-weight:700;text-align:left;",
-    "td": "border:1px solid #e3e6ea;padding:8px 10px;text-align:left;",
+    "th": "border:1px solid #e3e6ea;padding:8px 10px;background:#f7f8fa;font-weight:700;"
+          "text-align:left;word-break:break-word;",
+    "td": "border:1px solid #e3e6ea;padding:8px 10px;text-align:left;word-break:break-word;",
     "pre": "margin:1.2em 0;padding:12px 14px;background:#f6f8fa;border-radius:6px;"
-           "overflow-x:auto;font-size:13px;line-height:1.6;",
+           "white-space:pre-wrap;word-break:break-word;font-size:13px;line-height:1.6;",
     "a": "color:#576b95;text-decoration:none;",
     "hr": "border:none;border-top:1px solid #ececec;margin:2em 0;",
     "strong": "font-weight:700;",
@@ -108,6 +110,20 @@ INLINE_CODE_STYLE = ("background:#f2f3f5;padding:2px 5px;border-radius:3px;"
                      "color:#d14a4a;font-size:90%;font-family:Menlo,Consolas,monospace;")
 PRE_CODE_STYLE = "color:inherit;background:none;padding:0;font-size:inherit;font-family:Menlo,Consolas,monospace;"
 
+# 文章里常用的「装饰性 class」：微信会丢掉 <style>，这里按 class 补内联样式
+CLASS_STYLES = {
+    "intro-box": "margin:1.4em 0;padding:14px 16px;background:#eef7ff;border-left:4px solid #1a73e8;"
+                 "border-radius:4px;font-size:15px;line-height:1.8;color:#2b3a4a;",
+    "warn-box": "margin:1.4em 0;padding:14px 16px;background:#fff6e8;border-left:4px solid #f5a623;"
+                "border-radius:4px;font-size:15px;line-height:1.8;color:#5b4a2f;",
+    "section-note": "margin:1.4em 0;padding:12px 14px;background:#f7f8fa;border-left:4px solid #b9c0ca;"
+                    "border-radius:4px;font-size:14px;line-height:1.8;color:#55606b;",
+    "img-show": "margin:1.6em 0;",
+    "img-grid": "margin:1.2em 0;",
+    "cap": "display:block;margin:.5em 0 0;font-size:13px;line-height:1.6;color:#8a94a3;text-align:center;",
+}
+BOX_CLASSES = ("intro-box", "warn-box", "section-note")
+
 MAX_CONTENT_CHARS = 20000      # 官方正文上限（判的是去掉标签后的可见正文，不是 HTML 源码）
 MAX_CONTENT_BYTES = 1_000_000  # 正文 HTML 不能超过 1MB
 MAX_TITLE_CHARS = 32           # draft/add：标题总长度不超过 32 个字
@@ -116,6 +132,9 @@ MAX_DIGEST_CHARS = 120         # draft/add：摘要不超过 120 个字
 MAX_UPLOAD_BYTES = 1_000_000   # uploadimg 单图 < 1MB
 MAX_BODY_WIDTH = 1440          # 正文图片最大宽度
 COVER_SIZE = (900, 383)        # 公众号头图推荐 2.35:1
+
+# 文章结尾固定的「仓库地址 + 国内加速克隆」信息
+GITHUB_FAST_HOST = "https://githubfast.com"
 
 
 class WxError(RuntimeError):
@@ -597,6 +616,52 @@ def apply_inline_styles(html: str) -> str:
     return html
 
 
+TAG_WITH_CLASS_RE = re.compile(r"""<[a-zA-Z][^>]*\bclass\s*=\s*(["'])([^"']*)\1[^>]*>""")
+
+
+def apply_class_styles(html: str) -> str:
+    """给文章里自定义的装饰 class（intro-box、warn-box、cap 等）补内联样式。"""
+
+    def repl(m: re.Match) -> str:
+        tag = m.group(0)
+        styles = "".join(CLASS_STYLES[c] for c in m.group(2).split() if c in CLASS_STYLES)
+        if not styles:
+            return tag
+        if re.search(r"""\bstyle\s*=\s*(["'])[^"']*\1""", tag, re.I):
+            return re.sub(r"""(\bstyle\s*=\s*["'])([^"']*)(["'])""",
+                          lambda mm: mm.group(1) + mm.group(2) + styles + mm.group(3),
+                          tag, count=1, flags=re.I)
+        return tag[:-1].rstrip() + f' style="{styles}">'
+
+    return TAG_WITH_CLASS_RE.sub(repl, html)
+
+
+BOX_RE = re.compile(r"""<(div)\b[^>]*\bclass\s*=\s*["'][^"']*\b(?:%s)\b[^"']*["'][^>]*>(%s)</div>"""
+                    % ("|".join(BOX_CLASSES), r"<p\b[^>]*>[\s\S]*?</p>"), re.I)
+
+
+def _tighten_box_paragraphs(html: str) -> str:
+    """提示框/说明框里只有一个段落，去掉 p 的下外边距，避免框底留白。"""
+    return BOX_RE.sub(lambda m: m.group(0).replace("margin:0 0 1.2em;", "margin:0;", 1), html)
+
+
+PRE_OR_CODE_RE = re.compile(r"(<pre\b[\s\S]*?</pre>|<code\b[\s\S]*?</code>)", re.I)
+
+
+def _fix_loose_markup(text: str) -> str:
+    # 原始 HTML 块里的 Markdown 不会被解析，这里兜底
+    text = re.sub(r"\*\*(?=\S)([^*\n]+?)\*\*", r"<strong>\1</strong>", text)
+    # `<100`、`< 5` 这类裸小于号会被当成标签开头，转成实体
+    text = re.sub(r"<(?=[\d\s])", "&lt;", text)
+    return text
+
+
+def fix_loose_markup(html: str) -> str:
+    """修正 raw HTML 块里遗留的 **强调** 与裸 `<`（代码块内不动）。"""
+    parts = PRE_OR_CODE_RE.split(html)
+    return "".join(p if PRE_OR_CODE_RE.fullmatch(p) else _fix_loose_markup(p) for p in parts)
+
+
 def md_to_html(md_text: str) -> str:
     markdown = require("markdown")
     converter = markdown.Markdown(
@@ -648,6 +713,55 @@ def replace_images(html: str, base_dir: Path, client: WxClient | None) -> tuple[
     return IMG_TAG_RE.sub(repl, html), local_images
 
 
+def detect_repo_url() -> str:
+    """从 git remote origin 推断仓库主页地址；推断不出返回空串。"""
+    try:
+        out = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "remote", "get-url", "origin"],
+            capture_output=True, text=True, timeout=15,
+        ).stdout.strip()
+    except Exception:
+        return ""
+    m = re.search(r"github\.com[:/]([^/\s]+)/([^/\s]+?)(?:\.git)?$", out)
+    if not m:
+        return ""
+    return f"https://github.com/{m.group(1)}/{m.group(2)}"
+
+
+def normalize_repo_url(value: str) -> str:
+    repo = value.strip().rstrip("/")
+    if repo.endswith(".git"):
+        repo = repo[:-4]
+    if not repo:
+        return ""
+    if not repo.startswith(("http://", "https://")):
+        repo = "https://github.com/" + repo.lstrip("/")
+    return repo
+
+
+def build_footer(repo_url: str) -> str:
+    """文末固定的仓库信息：GitHub 地址 + githubfast.com 国内加速克隆。"""
+    repo = normalize_repo_url(repo_url)
+    if not repo:
+        return ""
+    path = re.sub(r"^https?://github\.com/", "", repo)
+    fast = f"{GITHUB_FAST_HOST}/{path}"
+    p_style = "margin:0 0 .8em;font-size:15px;line-height:1.8;color:#3f3f3f;"
+    note_style = "margin:1em 0 0;font-size:13px;line-height:1.7;color:#8a94a3;"
+    return (
+        f'<hr style="{INLINE_STYLES["hr"]}"/>'
+        f'<p style="{p_style}"><strong style="font-weight:700;">'
+        f"本文用到的模型清单、工作流和实测原图都在这个仓库：</strong></p>"
+        f'<p style="{p_style}">GitHub：<code style="{INLINE_CODE_STYLE}">{repo}</code></p>'
+        f'<p style="{p_style}">国内加速：<code style="{INLINE_CODE_STYLE}">{fast}</code></p>'
+        f'<pre style="{INLINE_STYLES["pre"]}"><code style="{PRE_CODE_STYLE}">'
+        f"git clone {fast}.git</code></pre>"
+        f'<p style="{note_style}">'
+        f"githubfast.com 是 GitHub 的国内镜像，把链接里的 github.com 换成 githubfast.com 就能直接看；"
+        f"克隆完仓库可以直接用，要推回自己的改动时把 remote 换回 github.com。</p>"
+    )
+
+
 def build_article(args: argparse.Namespace) -> dict[str, Any]:
     md_path = Path(args.article).expanduser().resolve()
     if not md_path.is_file():
@@ -667,7 +781,10 @@ def build_article(args: argparse.Namespace) -> dict[str, Any]:
     html = md_to_html(raw)
     # 去掉第一个 h1（标题单独传）
     html = re.sub(r"<h1\b[^>]*>[\s\S]*?</h1>", "", html, count=1, flags=re.I)
+    html = fix_loose_markup(html)
     html = apply_inline_styles(html)
+    html = apply_class_styles(html)
+    html = _tighten_box_paragraphs(html)
 
     return {
         "md_path": md_path,
@@ -696,6 +813,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--digest", default="", help="摘要（默认取正文前 120 字）")
     parser.add_argument("--cover", default="", help="封面图路径（默认取配置/正文第一张图，自动裁成 900x383）")
     parser.add_argument("--source-url", default="", help="「阅读原文」链接（≤1KB）")
+    parser.add_argument("--github", default="", help="文末仓库地址（默认取配置或用 git remote origin 推断）")
+    parser.add_argument("--no-footer", action="store_true", help="不在文末附加仓库地址 / githubfast 克隆信息")
     parser.add_argument("--appid", default="", help="公众号 AppID（与 --secret 一起用）")
     parser.add_argument("--secret", default="", help="公众号 AppSecret（与 --appid 一起用）")
     parser.add_argument("--account", default="", help="使用哪个账号（config 或本地缓存里的名称）")
@@ -741,6 +860,7 @@ def main(argv: list[str] | None = None) -> int:
 
     client: WxClient | None = None
     account_cfg: dict[str, Any] = {}
+    header_cfg: dict[str, Any] = cfg or {}
     if not args.dry_run:
         appid, secret, account, account_cfg = resolve_credentials(args, cfg)
         source = f"（{cfg_path}）" if account_cfg and cfg_path else ""
@@ -757,7 +877,20 @@ def main(argv: list[str] | None = None) -> int:
     else:
         log(f"正文图片：{len(local_images)} 张已上传/复用")
 
-    content = f'<section style="font-size:16px;line-height:1.8;color:#3f3f3f;">{html}</section>'
+    content = f'<section style="font-size:16px;line-height:1.8;color:#3f3f3f;">{html}'
+
+    footer_enabled = not args.no_footer
+    if footer_enabled and account_cfg.get("article_footer") is not None:
+        footer_enabled = as_bool(account_cfg.get("article_footer"))
+    repo_url = (as_text(args.github) or as_text(account_cfg.get("github"))
+                or as_text(header_cfg.get("github")) or detect_repo_url())
+    if footer_enabled and repo_url:
+        footer = build_footer(repo_url)
+        content += footer
+        log(f"文末仓库：{normalize_repo_url(repo_url)}（含 githubfast 克隆命令）")
+    elif footer_enabled:
+        warn("没有可用的仓库地址（可用 --github 指定），文末未附加克隆信息")
+    content += "</section>"
 
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
     preview = PREVIEW_DIR / f"{article['md_path'].stem}.wx-preview.html"

@@ -12,6 +12,7 @@ metadata:
 
 ```
 Markdown → 微信兼容 HTML（全内联样式）→ webp/图片转 JPG 上传微信 CDN
+         → 文末附 GitHub 地址 / githubfast 克隆命令
          → 封面裁 900×383 上传永久素材 → draft/add 建草稿 → 可选 freepublish 群发
 ```
 
@@ -71,6 +72,8 @@ python skills/wechat-mp-publish/publish.py `
 | `--digest` | 摘要，默认取正文前 120 字 |
 | `--cover` | 封面，默认取配置或正文第一张图，统一裁 900×383 |
 | `--source-url` | 「阅读原文」链接（≤1KB） |
+| `--github` | 文末仓库地址，默认用 `git remote origin` 推断 |
+| `--no-footer` | 不附加「GitHub 地址 + githubfast 克隆命令」 |
 | `--account` | 选择 config / 缓存里的账号 |
 | `--config` | 指定配置文件（默认 `config/wechat_mp.yaml`，也可用 `WX_MP_CONFIG`） |
 | `--appid` / `--secret` | 临时凭据覆盖 |
@@ -83,17 +86,22 @@ python skills/wechat-mp-publish/publish.py `
 
 - **Markdown → HTML**：`tables` / `fenced_code` / `sane_lists`，删掉 `h1`（标题单独传）与 `<style>/<script>/<form>` 等微信不支持标签。
 - **内联样式**：所有标签写入内联 `style`（绿色标题条、表格边框、代码块底色），因为微信编辑器会丢弃 `<style>`，这是 `45166` 的根因。
+- **装饰 class**：正文里用 `<div class="intro-box|warn-box|section-note|img-show|img-grid">`、`<span class="cap">` 的写法会按 `CLASS_STYLES` 映射补内联样式（提示框底色、图注小字），换文章时在这里加一行即可。
+- **代码块**：`pre` 用 `white-space:pre-wrap` + `word-break:break-word`，手机上长命令/目录树自动折行，不会被裁掉。
+- **raw HTML 兜底**：Markdown 里的原始 HTML 块不会被解析，脚本会把遗留的 `**强调**` 转成 `<strong>`，并把 `<100`、`< 5` 这类裸小于号转成 `&lt;`（代码块内不动）。
 - **图片**：正文相对路径图片转 JPG（微信不支持 WebP；`uploadimg` 限 1MB、宽度压到 1440），上传后替换 `src` 为微信 CDN 地址；缺图会移除并告警。
 - **封面**：指定图或正文首图，中心裁切 900×383、质量 92，上传为永久素材作为必填 `thumb_media_id`。
 - **草稿**：`draft/add`，标题 32 字、作者 16 字、摘要 120 字截断；正文按「可见文字 < 2 万字、HTML < 1MB」校验。
+- **文末仓库**：每篇自动追加一段「GitHub 地址 + githubfast.com 国内加速 + `git clone` 命令」，地址取 `--github` > 账号配置 `github` > `git remote origin`；`--no-footer` 或配置 `article_footer: false` 可关掉。
 - **群发**：`freepublish/submit` + `freepublish/get` 轮询状态。
 - **token 缓存**：按 AppID 存 `.cache/token.json`，过期自动刷新。
 
 ## Markdown 约定
 
 - 第一个 `# 标题` 作为公众号标题（正文里删掉，避免重复），可用 `--title` 覆盖。
-- 图片用相对路径 `![](images/xxx.webp)`，按 md 所在目录解析。
+- 图片用相对路径 `![](images/xxx.webp)`，按 md 所在目录解析；`<img src="images/xxx.webp">` 同样支持。
 - 支持表格、代码块、引用；外链图片原样保留但微信可能过滤。
+- 手机端预览：把生成的 `.cache/preview/<文章名>.wx-preview.html` 复制到 md 同目录（图片用相对路径才能加载），用浏览器开 375px 宽度看一遍，看完删掉。
 
 ## 常见错误码
 
