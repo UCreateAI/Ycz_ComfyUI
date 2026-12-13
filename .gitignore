@@ -1,3 +1,9 @@
 custom_nodes/YczSaveImages/__pycache__/
 _site_preview/
 test_input/
+
+# 发布技能：本机凭据/缓存，不要提交
+config/wechat_mp.yaml
+config/wechat_mp.yml
+skills/wechat-mp-publish/__pycache__/
+skills/wechat-mp-publish/.cache/

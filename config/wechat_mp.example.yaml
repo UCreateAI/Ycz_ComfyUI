@@ -1,0 +1,37 @@
+# 微信公众号发布配置模板
+#
+# 用法：复制本文件为 config/wechat_mp.yaml，填入真实 AppID / AppSecret。
+#       config/wechat_mp.yaml 已在 .gitignore 中排除，不会被提交。
+#
+# 字段说明
+#   default       默认使用的账号名；发布时可用 --account 指定其它账号
+#   appid         公众号后台 → 设置与开发 → 基本配置 → 开发者ID → AppID
+#   appsecret     同页面的 AppSecret（接口 Access Key），切勿提交或外传
+#                 ※ appid / appsecret 建议始终用引号包起来，否则纯数字串会被 YAML 当成数字
+#   author        作者，≤16 字，可留空
+#   cover         默认封面（相对仓库根或绝对路径）；留空则用正文第一张图，自动裁 900x383
+#   source_url    「阅读原文」链接，可留空
+#   auto_publish  true = 建完草稿后立即群发（不可撤销），默认 false
+#
+# 凭据优先级（高 → 低）：
+#   --appid/--secret  >  环境变量 WX_MP_APPID/WX_MP_SECRET  >  本文件  >  .cache 本地缓存  >  交互输入
+
+default: 优创造智能
+
+accounts:
+  优创造智能:
+    appid: "wx0000000000000000"
+    appsecret: "00000000000000000000000000000000"
+    author: 优创造智能
+    cover: ""
+    source_url: ""
+    auto_publish: false
+
+  # 多账号示例：按同样格式继续追加即可
+  AI本地派:
+    appid: "wx1111111111111111"
+    appsecret: "11111111111111111111111111111111"
+    author: AI本地派
+    cover: articles/2026/12/Unlimited-SVG/images/grid_all.webp
+    source_url: ""
+    auto_publish: false
