@@ -757,8 +757,8 @@ def build_footer(repo_url: str) -> str:
         f'<pre style="{INLINE_STYLES["pre"]}"><code style="{PRE_CODE_STYLE}">'
         f"git clone {fast}.git</code></pre>"
         f'<p style="{note_style}">'
-        f"githubfast.com 是 GitHub 的国内镜像，把链接里的 github.com 换成 githubfast.com 就能直接看；"
-        f"克隆完仓库可以直接用，要推回自己的改动时把 remote 换回 github.com。</p>"
+        f"githubfast.com 只提供 clone 加速，不能在浏览器里查看仓库页面；"
+        f"想看代码和 README 请走 github.com，clone 完要推自己的改动时把 remote 换回 github.com。</p>"
     )
 
 
@@ -885,9 +885,11 @@ def main(argv: list[str] | None = None) -> int:
     repo_url = (as_text(args.github) or as_text(account_cfg.get("github"))
                 or as_text(header_cfg.get("github")) or detect_repo_url())
     if footer_enabled and repo_url:
-        footer = build_footer(repo_url)
-        content += footer
-        log(f"文末仓库：{normalize_repo_url(repo_url)}（含 githubfast 克隆命令）")
+        if normalize_repo_url(repo_url) in html:
+            log("正文里已经有仓库地址，文末不再重复附加")
+        else:
+            content += build_footer(repo_url)
+            log(f"文末仓库：{normalize_repo_url(repo_url)}（含 githubfast 克隆命令）")
     elif footer_enabled:
         warn("没有可用的仓库地址（可用 --github 指定），文末未附加克隆信息")
     content += "</section>"

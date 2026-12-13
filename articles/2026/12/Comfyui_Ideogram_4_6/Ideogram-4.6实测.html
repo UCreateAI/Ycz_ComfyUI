@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>标题几乎不错字、正文两行就崩：Ideogram 4.6 在 4090D 上跑了 640 张的实测</title>
+<title>本地ComfyUI实测，Ideogram 4.6 实测：标题几乎不错字</title>
 <style>
   :root {
     --bg: #ffffff;
@@ -74,7 +74,7 @@
   .tag-local { background: rgba(5,150,105,0.12); color: var(--green); border: 1px solid rgba(5,150,105,0.3); }
   .tags { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
   h1 {
-    font-size: 2rem;
+    font-size: 1.72rem;
     font-weight: 700;
     line-height: 1.4;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
@@ -291,323 +291,123 @@
 <body>
 <div class="grid-bg"></div>
 <div class="container">
-
 <header>
   <div class="tags">
     <span class="tag tag-codex">Ideogram 4.6</span>
     <span class="tag tag-llama">ComfyUI 0.48</span>
     <span class="tag tag-local">文字 / 多图编辑</span>
   </div>
-  <h1>标题几乎不错字、正文两行就崩：Ideogram 4.6 在 4090D 上跑了 640 张的实测</h1>
-  <p class="subtitle">Ideogram 4.6 开源权重首发当天，ComfyUI 就给了原生支持（0.48.0）。它的卖点很集中：一个模型同时管文生图和图像编辑，12 步出 2MP，编辑时只动你指定的那块区域。我在 24G 的 4090D 上把它跑成了流水线：640 条真实提示词批量出图、1 组人像编辑、1 组五图融合，还拿它和 Qwen-Image-2.1 做了同提示词同参考图的 A/B。结论先说：大标题和版式几乎零错字，正文段落则经常崩字；编辑确实"只改你要改的地方"，15 秒一张；多图融合不输 Qwen，但会丢透明通道，而且画布跟着第一张参考图走。速度上，2MP 十二步采样只要 7~8 秒，剩下 20 秒都花在提示词重写那一环。</p>
+  <h1>本地ComfyUI实测，Ideogram 4.6 实测：标题几乎不错字</h1>
+  <p class="subtitle">24G 的 4090D，640 条真实提示词 + 4 次中文版式 + 1 次换背景 + 3 组与 Qwen-Image-2.1 的 A/B。标题和版式几乎零错字，正文超过两行就开始崩；编辑只改该改的地方，15 秒一张。</p>
 </header>
 
-<div class="glow-line"></div>
-<h2>写在前面：我为什么要试它</h2>
-<p>我手上这套工具各有分工，谁也不完美：</p>
-<ol>
-    <li><strong>Z-Image Turbo</strong>：3 秒出草图，试构图最快，但别指望字；</li>
-    <li><strong>Qwen-Image-2.1</strong>：中文文字性价比最高，多图换装、单品提取都在用；</li>
-    <li><strong>FLUX.3 Image Klein</strong>：摄影质感和人物编辑最稳；</li>
-    <li><strong>MOSS-Image / MiniMax H3</strong>：海报版式和 4MP 成品图；</li>
-    <li><strong>SenseNova U1.6</strong>：统一多模态，带自校正。</li>
-</ol>
-<p>缺的是一块拼图：<strong>"排版和字要准、改图不要漂"</strong>。这两件事恰好是 Ideogram 系列的老本行——它的闭源版本在平面设计圈子里就是靠"英文标题不写错"吃饭的。这次 4.6 开源（非商用权重），ComfyUI 首日支持，我关心的问题只有一个：</p>
-<div class="intro-box"><p><strong>它到底能不能替代掉"海报文字靠人排、编辑靠蒙版"这两道人工环节？</strong>如果能，那这就是一条能进生产线的链路；如果只是"标题好看、正文靠猜"，那它就还是个出图工具，不是排版工具。</p></div>
-<div class="glow-line"></div>
-<h2>Ideogram 4.6 是什么？</h2>
-<p>一句话：<strong>一个单流 DiT 主干 + 一个 Qwen3-VL-8B 当"大脑"，文生图和图像编辑共用同一套权重</strong>。</p>
-<table>
-  <thead><tr><th>项目</th><th>事实</th><th>口径</th></tr></thead>
-  <tbody>
-    <tr><td>模型</td><td><code>ideogram-ai/Ideogram-4.6-dev</code>，ComfyUI 单文件版 <code>Ideogram-4.6-dev-Comfy</code></td><td>官方</td></tr>
-    <tr><td>主干</td><td>NextDiT / Lumina2 家族的<strong>单流 DiT</strong>，文生图与参考图编辑同权重</td><td>官方</td></tr>
-    <tr><td>文本侧</td><td><strong>Qwen3-VL-8B</strong>，取 13 层隐状态拼成 53248 维条件</td><td>官方</td></tr>
-    <tr><td>采样</td><td>12 步、<code>euler</code>、mu 1.25 / std 2.25 / alpha 0.25（4.6 专属 profile）</td><td>官方</td></tr>
-    <tr><td>分辨率</td><td>2MP 起步，最高 4096×4096</td><td>官方</td></tr>
-    <tr><td>文字</td><td>结构化 JSON caption、Magic Prompt 提示词重写、多语言字形</td><td>官方</td></tr>
-    <tr><td>编辑</td><td>VAE 参考潜变量 + Snapback 像素回填，多轮编辑不漂</td><td>官方</td></tr>
-    <tr><td>许可</td><td>Ideogram 4.6 Non-Commercial：年收（含关联方）低于 100 万美元可商用，<strong>禁止对外提供 API / 托管服务</strong></td><td>官方</td></tr>
-    <tr><td>本地权重</td><td>int8 DiT 8.93GB + int8 文本编码器 8.71GB + Magic Prompt LoRA 0.78GB + VAE 0.32GB ≈ <strong>18.7GB</strong></td><td>本次实测</td></tr>
-  </tbody>
-</table>
-<div class="warn-box"><p><strong>许可要看清：</strong>这不是 Apache/MIT。商用要看营收线（<100 万美元），而且"把模型包装成 API 卖给别人"不在授权范围里。生成图的用途也受同一份许可约束，动手前先读一遍 <code>LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL</code>。</p></div>
-<p>下载到本地是这样：</p>
-<pre><code>ComfyUI/models/
-├── diffusion_models/
-│   └── ideogram_4.6_int8_convrot.safetensors              8.93 GB
-├── text_encoders/
-│   └── qwen3vl_8b_int8_convrot.safetensors                8.71 GB
-├── loras/
-│   └── qwen3vl_8b_ideogram_4.6_magic_prompt_lora_bf16.safetensors  0.78 GB
-└── vae/
-    └── flux2-vae.safetensors                              0.32 GB</code></pre>
-<p><code>int8_convrot</code> 这一对（DiT + 文本编码器）是 24G 卡的默认组合，官方也明说 bf16 那一对是给 80G 卡准备的。<strong>两对要整套换，不能混搭。</strong></p>
-<div class="glow-line"></div>
-<h2>在 4090D 上跑起来</h2>
-<h3>第一步：把 ComfyUI 升到 0.48.0</h3>
-<p>我原来的 commit 是 <code>da8bd08e</code>（0.46.0），根本没有 <code>comfy/ldm/ideogram4</code> 这个模块。远端历史被重写过，<code>git pull --ff-only</code> 会报 unrelated histories，直接对齐：</p>
-<pre class="cmd"><code>cd F:\Programs\ComfyUI_windows_portable\ComfyUI
-git fetch origin master --depth=50
-git reset --hard origin/master
-git log -1 --format="%h %ad %s" --date=short</code></pre>
-<pre class="log"><code>c21722a1 2026-12-11 Add CUDA graphs for LTXAV, Qwen Image 2.1 and Krea2 (CORE-650) (#17964)</code></pre>
-<p>顺带补一句：真正引入 4.6 的是更早的那个 <code>7f20a415 feat: Support Ideogram 4.6 (#18322)</code>。升完版本号是 0.48.0，依赖跟着动了一批：</p>
-<table>
-  <thead><tr><th>包</th><th>0.46.0</th><th>0.48.0</th></tr></thead>
-  <tbody>
-    <tr><td>comfyui-frontend-package</td><td>1.59.11</td><td><strong>1.61.17</strong></td></tr>
-    <tr><td>comfyui-workflow-templates</td><td>0.11.118</td><td><strong>0.11.132</strong></td></tr>
-    <tr><td>comfy-aimdo</td><td>0.6.0</td><td><strong>0.6.2</strong></td></tr>
-    <tr><td>comfy-kitchen</td><td>0.2.42</td><td><strong>0.2.43</strong></td></tr>
-  </tbody>
-</table>
-<p><code>pip install -r requirements.txt</code> 装完就行，不用手动改 torch。</p>
-<h3>第二步：下载权重</h3>
-<p>官方仓库在 HF 上是 gated 的，要登录 + 接受协议。国内直接走 ModelScope 的镜像仓库 <code>ideogram-ai/Ideogram-4.6-dev-Comfy</code>，<code>resolve</code> 链接会 302 到 <code>cdn-lfs-cn-1.modelscope.cn</code>，单线程 ~10MB/s，9.6GB 大概十几分钟：</p>
-<pre class="cmd"><code>curl.exe -L -C - -o models\diffusion_models\ideogram_4.6_int8_convrot.safetensors `
-  "https://modelscope.cn/api/v1/models/ideogram-ai/Ideogram-4.6-dev-Comfy/repo?Revision=master&amp;FilePath=diffusion_models/ideogram_4.6_int8_convrot.safetensors"</code></pre>
-<div class="section-note"><p><strong>两个校验细节：</strong>LoRA 的 sha256 是 <code>6619532a…</code>，VAE 是 <code>868fe7b3…</code>，都能和 ModelScope 上对得上。但我本机原来那份 <code>flux2-vae.safetensors</code> 比官方小了 2264 字节、哈希不同——它不是同一份文件，换掉了，旧的留成 <code>flux2-vae_old_backup.safetensors</code>。文本编码器 <code>qwen3vl_8b_int8_convrot.safetensors</code> 我本地本来就有，字节数完全一致，直接复用。</p></div>
-<h3>第三步：工作流长什么样</h3>
-<p>官方文生图模板 21 个节点，去掉笔记节点后其实是四段：</p>
-<table>
-  <thead><tr><th>段落</th><th>节点</th><th>作用</th></tr></thead>
-  <tbody>
-    <tr><td>模型</td><td>UNETLoader + CLIPLoader(ideogram4) + VAELoader</td><td>int8 DiT / Qwen3-VL / Flux2 VAE</td></tr>
-    <tr><td>提示词</td><td>LoraLoader(strength_model 0, strength_clip 1) + Ideogram46MagicPrompt + 一个 BOOL 开关</td><td>短句 → 训练用的 JSON caption</td></tr>
-    <tr><td>采样</td><td>CLIPTextEncode + Ideogram4Scheduler + KSamplerSelect(euler) + RandomNoise + BasicGuider + SamplerCustomAdvanced</td><td>12 步自定义 sigma 采样</td></tr>
-    <tr><td>输出</td><td>VAEDecode + SaveImage</td><td></td></tr>
-  </tbody>
-</table>
-<p>编辑模板在中间插三样东西：<code>LoadImage → ResizeImageMaskNode(拉伸到 32 的倍数) → ReferenceMultiLatent</code>（把参考图编码进条件，并给出空 latent）、<code>GetImageSize</code>（把尺寸喂给调度器和 Magic Prompt）、以及末尾的 <code>Ideogram46Snapback</code>（把没改动的像素换回原图）。</p>
-<p>我用 API 提交，不开界面。手工拼 API 工作流的时候踩了两个<strong>只有自己拼才会遇到</strong>的坑：</p>
-<pre class="log"><code>[ERROR] ResizeImageMaskNode 56:  - Required input is missing: multiple</code></pre>
 <div class="section-note">
-  动态下拉框（DynamicCombo）里的子参数，键名要带父级前缀，写成 <code>"resize_type.multiple": 32</code>，而不是 <code>"multiple"</code>。
+  <p style="margin:0 0 10px;"><strong>想复现的，先 clone 仓库：</strong></p>
+  <p style="margin:6px 0;">GitHub：<code>git clone https://github.com/UCreateAI/Ycz_ComfyUI</code></p>
+  <p style="margin:6px 0;">国内加速：<code>git clone https://githubfast.com/UCreateAI/Ycz_ComfyUI.git</code>（githubfast 只能 clone，不能网页查看）</p>
 </div>
-<pre class="log"><code>[ERROR] * ReferenceMultiLatent 59: - Dependency cycle detected: 59 -&gt; 9 -&gt; 8 -&gt; 7 -&gt; ...</code></pre>
-<div class="section-note">
-  多参考图时我把 LoadImage 编到了 55/56/57/58/59，正好和 <code>ReferenceMultiLatent</code> 的 59 撞号，形成依赖环。<strong>多图节点必须单独开号段</strong>（我改成 100/110 起）。
-</div>
-<p>还有个小噪音，会一直刷屏但不用管：</p>
-<pre class="log"><code>[ERROR] Error running sage attention: Unsupported head_dim: 256, using pytorch attention instead.</code></pre>
-<div class="section-note">
-  4.6 的注意力头维度是 256，sage attention 不支持，自动回退到 PyTorch attention。出图正常，只是慢一点。想彻底关掉就启动时去掉 <code>--use-sage-attention</code>。
-</div>
+
 <div class="glow-line"></div>
-<h2>测试设计：4 组用例</h2>
+
+<h2>规格</h2>
 <table>
-  <thead><tr><th>组别</th><th>用例</th><th>变量</th><th>看什么</th></tr></thead>
+  <thead><tr><th>项</th><th>值</th></tr></thead>
   <tbody>
-    <tr><td><strong>文生图批量</strong></td><td>640 条 Florence 打标提示词</td><td>画布跟随原图比例</td><td>速度、稳定性、风格漂移</td></tr>
-    <tr><td><strong>中文版式</strong></td><td>五参考图 + 40 多字排版需求</td><td>同一提示词跑 4 次（两组 seed）</td><td>字形正确率、版式守不守规矩</td></tr>
-    <tr><td><strong>图像编辑</strong></td><td>棚拍人像换背景</td><td>Snapback 15/8/60</td><td>主体保不保得住</td></tr>
-    <tr><td><strong>多图融合 A/B</strong></td><td>纯色底单品、五件套、杂志封面</td><td>同提示词、同参考图，对手 Qwen-Image-2.1</td><td>文字、透明通道、画布控制</td></tr>
+    <tr><td>权重</td><td>int8 DiT 8.93G + Qwen3-VL-8B 8.71G + VAE 0.32G ≈ <strong>18.7G</strong>（Magic Prompt LoRA 0.78G 可选）</td></tr>
+    <tr><td>采样</td><td>12 步 <code>euler</code>，2MP 采样 7~8 秒，整条链路 22~38 秒</td></tr>
+    <tr><td>分辨率</td><td>2MP 起，最高 4096×4096</td></tr>
+    <tr><td>许可</td><td>Non-Commercial：年收 &lt;100 万美元可商用，禁止对外提供 API</td></tr>
   </tbody>
 </table>
+
 <div class="glow-line"></div>
-<h2>实测一：640 条真实提示词跑文生图</h2>
-<p>这组不是"我编几句 prompt"，而是把这批图库的 640 张原图，先用 Florence-2 打标成详细英文描述，再原样丢给 Ideogram 4.6 重新生成——<strong>也就是"看图说话 → 按话画图"的完整闭环</strong>。</p>
-<table>
-  <thead><tr><th>指标</th><th>数值</th></tr></thead>
-  <tbody>
-    <tr><td>提示词条数</td><td>640</td></tr>
-    <tr><td>单张耗时</td><td>平均 <strong>29.7 秒</strong>，中位 30 秒，区间 21~56 秒</td></tr>
-    <tr><td>画布</td><td>按原图比例缩放到 ~2MP、对齐 32 像素</td></tr>
-    <tr><td>采样</td><td>12 步 <code>euler</code>，每步 1.3~1.6 it/s</td></tr>
-    <tr><td>输出</td><td>WebP q85，平均 306 KB</td></tr>
-    <tr><td>失败</td><td>0</td></tr>
-  </tbody>
-</table>
-<p>画布分布也说明这批数据的主体是什么：<strong>1088×1920 占 373 张</strong>，1440×1440 有 114 张，1184×1760 有 40 张，剩下是各种竖版和横幅。</p>
-<div class="img-show"><img src="images/t2i_grid.webp" alt="640 张批量出图抽样"><span class="cap">48 张抽样（每类均匀抽取）：写实人像、服装、风景、动物、插画、建筑、静物都有，风格一致性很高</span></div>
-<p>先说速度。日志里 12 步采样只花 <strong>7~8 秒</strong>，但整条链路要 30 秒左右——<strong>中间那 20 多秒全花在 Magic Prompt 上</strong>。它是个两段式过程：先用 Qwen3-VL-8B 把短句扩写成 YAML 结构 brief，再把 brief 转成模型训练时吃的 v4 JSON caption。所以：</p>
-<ul>
-    <li><strong>想要速度</strong>：把 BOOL 开关关掉（<code>on_false</code> 直接接你自己的提示词），采样 8 秒 + 编码，一张 10 秒出头；</li>
-    <li><strong>想要它发挥</strong>：留着开关，让它自己把"人像、光线、材质"翻译成结构化 caption，代价是 3 倍时间。</li>
-</ul>
-<p>按类别归档之后，这 640 张的分布是这样的（分类是我按提示词内容打的，规则在脚本里）：</p>
-<table>
-  <thead><tr><th>分类</th><th>张数</th><th>分类</th><th>张数</th></tr></thead>
-  <tbody>
-    <tr><td>portrait（其它人像）</td><td>251</td><td>animal</td><td>20</td></tr>
-    <tr><td>portrait_street（街头/户外）</td><td>102</td><td>scene（纯风景）</td><td>12</td></tr>
-    <tr><td>portrait_beauty（特写/美妆）</td><td>70</td><td>other（雕塑、机械生物）</td><td>8</td></tr>
-    <tr><td>art（绘画/3D/插画）</td><td>61</td><td>architecture</td><td>4</td></tr>
-    <tr><td>portrait_fashion（礼服/时装）</td><td>60</td><td>abstract / food / product</td><td>各 1</td></tr>
-    <tr><td>portrait_indoor（室内）</td><td>49</td><td></td><td></td></tr>
-  </tbody>
-</table>
+
+<h2>文生图：640 张，平均 30 秒一张</h2>
+<p>平均 <strong>29.7 秒/张</strong>，区间 21~56 秒，失败 0；画布 1088×1920 占 373 张。抽看的 48 张里没有多手指、歪脸这类硬崩。</p>
+<div class="img-show"><img src="images/t2i_grid.webp" alt="640 张批量出图抽样"><span class="cap">48 张抽样：写实人像、服装、风景、动物、插画、建筑、静物都在，风格一致性很高</span></div>
 <div class="img-grid">
-  <div class="img-show"><img src="images/t2i_portrait_beauty.webp" alt="portrait_beauty"><span class="cap">portrait_beauty：特写/美妆档，皮肤质感和打光最稳</span></div>
-  <div class="img-show"><img src="images/t2i_portrait_street.webp" alt="portrait_street"><span class="cap">portrait_street：户外/街头档，环境光跟着提示词走</span></div>
+  <div class="img-show"><img src="images/t2i_portrait_beauty.webp" alt="portrait_beauty"><span class="cap">特写/美妆档，皮肤质感和打光最稳</span></div>
+  <div class="img-show"><img src="images/t2i_portrait_street.webp" alt="portrait_street"><span class="cap">户外/街头档，环境光跟着提示词走</span></div>
 </div>
 <div class="img-grid">
-  <div class="img-show"><img src="images/t2i_portrait_fashion.webp" alt="portrait_fashion"><span class="cap">portrait_fashion：礼服/时装档，布料和褶皱没崩</span></div>
-  <div class="img-show"><img src="images/t2i_art.webp" alt="art"><span class="cap">art：绘画/3D/插画档，笔触和风格词能落地</span></div>
+  <div class="img-show"><img src="images/t2i_portrait_fashion.webp" alt="portrait_fashion"><span class="cap">礼服/时装档，布料和褶皱没崩</span></div>
+  <div class="img-show"><img src="images/t2i_art.webp" alt="art"><span class="cap">绘画/3D/插画档，笔触和风格词能落地</span></div>
 </div>
-<p>几张单张放大看。第一张是这批里我最喜欢的一张——雪山日落骑马：</p>
-<div class="img-show"><img src="images/t2i_hero_street.webp" alt="雪山骑马"><span class="cap">1088×1920，30 秒。天空渐变、雪面反光层次、马毛的方向都成立；提示词里没写的两只飞鸟是模型自己加的</span></div>
-<p>这就是它的一个特点：<strong>会自己加戏</strong>。提示词只写了"骑黑马的女人，雪山日落"，它给你补了两只鸟、一道侧逆光、前景一枝松针。好处是画面完整度高，坏处是<strong>批量出图时你没法精确控制构图</strong>——想严格照 prompt 来，反而要把开关关掉、把提示词写死。</p>
-<div class="img-show"><img src="images/t2i_hero_fashion.webp" alt="灰棚时装"><span class="cap">1440×1440，22 秒。纯灰棚 + 墨绿吊带裙，属于"给个白底就能直接进详情页"的水平</span></div>
-<div class="img-show"><img src="images/t2i_hero_scene.webp" alt="星空孔雀插画"><span class="cap">1440×1440。提示词是"风格化孔雀 + 星空"，它按插画逻辑重画了：线条、花纹、星芒都是矢量思维</span></div>
-<p>这组跑下来，我给它一句评价：<strong>写实人像和风格化插画都能一次成型，不需要抽卡到十几张挑一张。</strong> 我抽看的 48 张网格 + 单独放大的几张里，没有出现多手指、脸歪、四肢错乱这类硬崩——当然 640 张我没逐张放大，只能保证"抽样范围内很稳"。</p>
+<div class="img-show"><img src="images/t2i_hero_street.webp" alt="雪山骑马"><span class="cap">1088×1920，30 秒。提示词只写了"骑黑马的女人，雪山日落"，两只飞鸟、侧逆光、前景松针都是它自己补的</span></div>
+<div class="img-show"><img src="images/t2i_hero_fashion.webp" alt="灰棚时装"><span class="cap">1440×1440，22 秒。纯灰棚 + 墨绿吊带裙，白底能直接进详情页</span></div>
+<div class="img-show"><img src="images/t2i_hero_scene.webp" alt="星空孔雀插画"><span class="cap">1440×1440。"风格化孔雀 + 星空"，它按插画逻辑重画，线条和星芒都是矢量思维</span></div>
+
 <div class="glow-line"></div>
-<h2>实测二：中文版式——大标题稳，正文两行就崩</h2>
-<p>这是我最在意的一项，也是唯一一项我连续重跑了四次的地方。用例是一个"时尚杂志封面"：五张参考图（人脸、上衣、裤子、包、鞋）+ 一段要求排 40 多个汉字的提示词。</p>
-<p>同一个提示词、同一套参考图的第二次运行长这样（两边的 noise seed 和 Magic Prompt seed <strong>都是 42</strong>，但第 1 次跑出来是纯白棚拍、第 2 次是深色背景——官方说"开着 Magic Prompt 同 seed 也不复现"，我这边实测确认了）：</p>
-<div class="img-show"><img src="images/mag_cover_a.webp" alt="杂志封面 A"><span class="cap">第 2 次运行：刊名「优创志」、期号「2026年9月 总第128期」、竖排「封面故事」、主标题「破界而行」、副标题「她的多面人生」全部正确，位置也对</span></div>
-<p>乍看很完美。放大正文呢？</p>
-<div class="img-show"><img src="images/zoom_text_compare.webp" alt="正文放大对比"><span class="cap">上：第 2 次运行；下：第 4 次运行。同一段提示词，一个把「镜头」写成「锋头」、把「未来边界」写成「未来之界」，另一个直接糊成「镜头前欢吡前，蟓昧后」</span></div>
-<p>具体错在哪：</p>
-<ul>
-    <li><strong>上（第 2 次）</strong>：<code>她从不被定义。</code> 正确；后面 <code>镜头前</code> 写成了 <strong><code>锋头前</code></strong>，<code>镜头后</code> 也写成 <code>锋头后</code>；小标题 <code>未来边界</code> 写成 <strong><code>未来之界</code></strong>。其它全对，包括标点和换行位置。</li>
-    <li><strong>下（第 4 次）</strong>：前段是 <code>镜头前，她是冷艳的；镜头；镜头后她是自由的，创每一次自我更新。</code>——多了一个"镜头；"、把"每"写成"创"；下面那段直接变成 <code>镜头前欢吡前，蟓昧后，她君辉自的</code>。</li>
-</ul>
-<div class="img-show"><img src="images/mag_cover_b.webp" alt="杂志封面 B"><span class="cap">第 4 次运行：版式、光影、人物都没问题，只有正文段落烂了。这类"整体很好、局部崩字"的失败最难自动发现</span></div>
-<div class="warn-box"><p><strong>规律很清楚：</strong>字号越大、字数越少，越准（4~8 个字的标题基本 100% 正确，含"破界而行"这种成语）；字号一小、段落一长，就开始同音替换（镜头→锋头）、近形替换（边→之）、以及短句复读。<strong>这不是随机的，是"按字形渲染"和"按语义续写"两套机制打架。</strong></p></div>
-<p>所以结论不是"它能排版"，而是：</p>
-<ol>
-    <li><strong>海报主标题、包装上的短句、杂志刊名</strong>——可以直接用，我 4 次里 4 次标题都对；</li>
-    <li><strong>正文段落、长句、多语言混排</strong>——不要指望。4 次里只有 1 次正文全对，其余 3 次分别在 20~40 字处崩（错 2 字到整段烂）；</li>
-    <li>想要既能看又不出错的平面稿：<strong>让 4.6 出画面和版式，文字层自己用文本工具重排</strong>。它给的是"设计稿底图"，不是"成品 PDF"。</li>
-</ol>
+
+<h2>中文版式：4 次标题全对，正文两行就崩</h2>
+<p>五张参考图（脸、上衣、裤、包、鞋）+ 40 多字排版要求，同一提示词跑 4 次。</p>
+<div class="img-show"><img src="images/mag_cover_a.webp" alt="杂志封面 A"><span class="cap">第 2 次：刊名「优创志」、期号「2026年9月 总第128期」、竖排「封面故事」、主标题「破界而行」、副标题「她的多面人生」全对</span></div>
+<div class="img-show"><img src="images/zoom_text_compare.webp" alt="正文放大对比"><span class="cap">上：第 2 次；下：第 4 次。「镜头」写成「锋头」、「未来边界」写成「未来之界」，另一版直接糊成「镜头前欢吡前，蟓昧后」</span></div>
+<div class="img-show"><img src="images/mag_cover_b.webp" alt="杂志封面 B"><span class="cap">第 4 次：版式、光影、人物都没问题，只有正文段落烂了</span></div>
+<div class="warn-box"><p><strong>规律：</strong>字号越大、字数越少越准（4~8 字标题基本 100%）；字号一小、段落一长，就开始同音替换、近形替换、短句复读。4 次里只有 1 次正文全对。</p></div>
+
 <div class="glow-line"></div>
-<h2>实测三：图像编辑——15 秒改背景，人没动</h2>
-<p>编辑模板测的是最典型的需求：<strong>换背景，保留主体</strong>。输入是一张 1360×768 的棚拍人像，提示词"背景换成温暖的书店，光线跟着调整，保留人物、脸、头发、皮肤质感和构图"。</p>
-<div class="img-show"><img src="images/pair_edit_bg.webp" alt="编辑前后"><span class="cap">左：原图（灰背景棚拍）；右：Ideogram 4.6 编辑结果。背景整体换成木书架 + 暖光，头发边缘、毛衣纹理、脸型几乎逐像素保留</span></div>
-<table>
-  <thead><tr><th>指标</th><th>数值</th></tr></thead>
-  <tbody>
-    <tr><td>输入尺寸</td><td>1360×768</td></tr>
-    <tr><td>耗时</td><td><strong>15.3 秒</strong>（含 Magic Prompt 一次改写）</td></tr>
-    <tr><td>采样</td><td>12 步，输出沿用源图分辨率</td></tr>
-    <tr><td>Snapback</td><td><code>change_threshold 15 / blur 8 / feather 60</code>，shade match 开</td></tr>
-  </tbody>
-</table>
-<p>关键在于链路里的三处设计，缺一处效果就变味：</p>
-<ol>
-    <li>源图先 <code>ResizeImageMaskNode</code> 拉伸到 32 的倍数（<strong>不裁切</strong>），否则参考潜变量对不齐；</li>
-    <li><code>ReferenceMultiLatent</code> 必须接上 VAE，<strong>不接 VAE 时参考图会被静默忽略</strong>——图还是会出，只是"没参考"；</li>
-    <li>采样完走一遍 <code>Ideogram46Snapback</code>：把"模糊后平均 RGB 差异小于 15 级"的像素直接换回原图。</li>
-</ol>
-<p>第三点就是它宣称的"多轮编辑不漂移"的底层机制：<strong>它不保证生成时像素一致，而是事后把没改的地方"糊"回原图</strong>。实测确实有效——人物脸部、发丝、毛衣编织纹理都是原图数据，不是重新画的。副作用是：<strong>如果你想改的正是"皮肤质感""发丝细节"这类细微区域，Snapback 会把你改的东西又贴回去</strong>，得把 <code>change_threshold</code> 调低或者给 mask。</p>
+
+<h2>换背景：15 秒，人没动</h2>
+<div class="img-show"><img src="images/pair_edit_bg.webp" alt="编辑前后"><span class="cap">左：灰背景棚拍原图；右：换成木书架 + 暖光。头发边缘、毛衣纹理、脸型几乎逐像素保留</span></div>
+<p>1360×768，<strong>15.3 秒</strong>，Snapback <code>15 / 8 / 60</code>。它不保证生成时像素一致，而是事后把差异小于阈值的像素贴回原图，所以脸和发丝是原图数据。副作用：要改的如果正是皮肤质感、发丝细节，得把阈值调低或者给 mask。</p>
+
 <div class="glow-line"></div>
-<h2>实测四：五图融合，和 Qwen-Image-2.1 打平手？</h2>
-<p>最后一组是对照实验。我拿同一批参考图、同一段提示词，分别用 <strong>Qwen-Image-2.1</strong>（原来的链路）和 <strong>Ideogram 4.6</strong>（5 路 <code>ReferenceMultiLatent</code> + Magic Prompt 读图）跑一遍。</p>
-<h3>① 杂志封面：4.6 赢在排版</h3>
-<div class="img-show"><img src="images/pair_magazine.webp" alt="杂志封面 A/B"><span class="cap">左：Qwen-Image-2.1；右：Ideogram 4.6。左边主标题「破界而行」被人物压住、右端被裁，正文有「她从不被磎定人」这种乱码；右边版式干净，字号层级清楚</span></div>
-<p>Qwen 那版的问题很典型：<strong>文字位置和人物争空间</strong>，标题叠在人物身上、右侧出血；正文出现了"磎定人"这种字库外的字。4.6 的版式像有人在排版——左边竖排栏目、主标题压顶、三组小标题分列、页脚摄影信息对齐。</p>
-<p>代价是<strong>构图更"规矩"</strong>：4.6 把机位收成了影棚标准正面、背景换成深色幕布，人物坐得板正；Qwen 那版是更松的斜侧光、人物位置更随意，更像抓拍。这不算错，是审美取向差异。</p>
-<h3>② 五件套街拍：打平</h3>
-<div class="img-show"><img src="images/pair_street.webp" alt="五件套街拍 A/B"><span class="cap">左：Qwen-Image-2.1（纽约风街道）；右：Ideogram 4.6（现代广场）。外套、亮片内搭、拼色裤、银色包、幻彩高跟五件全部还原</span></div>
-<p>这一组两家都能把五件单品准确穿到同一个人身上，光影统一、没有拼接感。<strong>4.6 的服装褶皱和材质更"实"，Qwen 的人物姿态更自然。</strong> 背景是各自自由发挥——提示词只写了"上海街头"，4.6 给了一栋玻璃幕墙写字楼，Qwen 给了老纽约街道。</p>
-<h3>③ 单品提取：Qwen 保住透明通道，4.6 丢了</h3>
-<div class="img-show"><img src="images/pair_product_24.webp" alt="外套提取 A/B"><span class="cap">左：Qwen-Image-2.1（棋盘格 = 透明底，可直接叠到任何背景）；右：Ideogram 4.6（不透明浅灰摄影棚底）。两者版型、S/H 刺绣、袖标都在，4.6 的袖子更鼓一点、留白更多</span></div>
-<div class="img-show"><img src="images/pair_product_23.webp" alt="裤子提取 A/B"><span class="cap">同一条工装裤：4.6 把链条、口袋、水洗纹理都还原了，但同样是"摄影棚底"而不是透明底</span></div>
-<div class="warn-box"><p><strong>这条必须记下来：</strong>4.6 的 VAE 输出是 RGB，<strong>没有任何 alpha 通道</strong>。做商品抠图、要叠到底图上的场景，4.6 这条链路得再挂一个抠图节点（RMBG / BiRefNet），否则你拿到的是"带背景的棚拍图"。Qwen-Image-2.1 那边是原生 RGBA 输出。</p></div>
-<h3>三家对比小结</h3>
+
+<h2>同题 A/B：和 Qwen-Image-2.1 比</h2>
+<div class="img-show"><img src="images/pair_magazine.webp" alt="杂志封面 A/B"><span class="cap">左 Qwen：主标题被人物压住、右侧出血，正文有「她从不被磎定人」。右 4.6：竖排栏目、主标题压顶、小标题分列、页脚对齐</span></div>
+<div class="img-show"><img src="images/pair_street.webp" alt="五件套街拍 A/B"><span class="cap">左 Qwen，右 4.6。五件单品都还原，4.6 的褶皱和材质更实，Qwen 的姿态更自然</span></div>
+<div class="img-show"><img src="images/pair_product_24.webp" alt="外套提取 A/B"><span class="cap">左 Qwen 是棋盘格（透明底），右 4.6 是浅灰摄影棚底</span></div>
+<div class="img-show"><img src="images/pair_product_23.webp" alt="裤子提取 A/B"><span class="cap">同一条工装裤：链条、口袋、水洗纹理都还原，同样不是透明底</span></div>
+<div class="warn-box"><p><strong>4.6 的 VAE 只输出 RGB，没有 alpha 通道。</strong>商品抠图要另挂 RMBG / BiRefNet，否则拿到的是"带背景的棚拍图"。</p></div>
 <table>
   <thead><tr><th>维度</th><th>Ideogram 4.6</th><th>Qwen-Image-2.1</th></tr></thead>
   <tbody>
-    <tr><td>单张耗时（1088×1920，五参考）</td><td>36~42 秒（本次实测）</td><td>未在同一口径下计时</td></tr>
-    <tr><td>中文标题/版式</td><td><strong>明显更好</strong>，标题几乎不错字</td><td>会被人物压住、出现乱码字</td></tr>
+    <tr><td>中文标题 / 版式</td><td><strong>明显更好</strong>，几乎不错字</td><td>被人物压住、出现乱码字</td></tr>
     <tr><td>正文长段落</td><td>20 字以上开始错</td><td>同样不可靠</td></tr>
     <tr><td>多参考一致性</td><td>五件单品全对</td><td>五件单品全对</td></tr>
     <tr><td>透明通道</td><td><strong>无</strong>（RGB）</td><td><strong>有</strong>（RGBA）</td></tr>
-    <tr><td>画布</td><td>跟随<strong>第一张参考图</strong>尺寸</td><td>可自由指定</td></tr>
-    <tr><td>人物自然度</td><td>略僵、偏"棚拍"</td><td>更松弛</td></tr>
+    <tr><td>画布</td><td>跟随第一张参考图</td><td>可自由指定</td></tr>
+    <tr><td>人物自然度</td><td>略僵、偏棚拍</td><td>更松弛</td></tr>
   </tbody>
 </table>
+
 <div class="glow-line"></div>
-<h2>性能数据：2MP 十二步 8 秒，整条链路 30 秒</h2>
-<table>
-  <thead><tr><th>指标</th><th>数值</th></tr></thead>
-  <tbody>
-    <tr><td>文本编码器常驻</td><td><strong>8916 MB</strong>（368 个 patch 挂载）</td></tr>
-    <tr><td>DiT 常驻</td><td><strong>9142 MB</strong></td></tr>
-    <tr><td>VAE 常驻</td><td>160 MB</td></tr>
-    <tr><td>显存总占用</td><td>24G 卡全程未 OOM，走 <code>async weight offloading</code>（2 streams）自动换页</td></tr>
-    <tr><td>12 步采样</td><td><strong>7~8 秒</strong>（2MP，1.3~1.6 it/s）</td></tr>
-    <tr><td>Magic Prompt</td><td>约 20 秒（用整条链路的 30 秒减去采样与编解码倒推）</td></tr>
-    <tr><td>全链路文生图</td><td>22~38 秒</td></tr>
-    <tr><td>单图编辑</td><td>15 秒（1360×768）</td></tr>
-    <tr><td>五图融合</td><td>36~42 秒</td></tr>
-    <tr><td>640 张批量</td><td>≈5.3 小时净生成（640 × 29.7 秒），平均 29.7 秒/张</td></tr>
-  </tbody>
-</table>
-<p>几点踩过的实际感受：</p>
-<ul>
-    <li><strong>瓶颈不在采样，在提示词重写</strong>。想快就关掉 Magic Prompt 开关，能省掉 2/3 时间；</li>
-    <li><strong>首次请求会加载 8.9GB 文本编码器</strong>，第一张明显慢（我批量里最长的一张 56 秒就是这么来的），之后稳定在 30 秒；</li>
-    <li><strong>sage attention 用不上</strong>（head_dim 256），实际走的是 PyTorch attention，所以别指望它有 turbo 档那种秒出速度；</li>
-    <li><strong>VAE 是 Flux2 那份</strong>（0.32GB），解码很快，不是瓶颈。</li>
-</ul>
-<div class="glow-line"></div>
-<h2>优点与不足</h2>
-<h3>优点</h3>
+
+<h2>优点</h2>
 <table>
   <thead><tr><th>优点</th><th>说明</th></tr></thead>
   <tbody>
-    <tr><td><strong>中文标题几乎不写错</strong></td><td>4 次运行、4 次标题全对，含成语、竖排、期号数字</td></tr>
-    <tr><td><strong>版式有"人排过"的感觉</strong></td><td>字号层级、留白、页脚信息分栏都对</td></tr>
-    <tr><td><strong>编辑只改该改的</strong></td><td>Snapback 把未改区域换回原图，人物像素级保留</td></tr>
-    <tr><td><strong>一个模型两件事</strong></td><td>文生图和编辑同权重，不用切模型，显存不用来回腾</td></tr>
-    <tr><td><strong>多参考融合</strong></td><td>5 张参考图同时进条件，五件单品全还原</td></tr>
-    <tr><td><strong>24G 卡能跑</strong></td><td>int8 组合 18.7GB，靠 async offload 稳住</td></tr>
-    <tr><td><strong>2MP 十二步</strong></td><td>采样 8 秒，比同类编辑模型轻</td></tr>
-    <tr><td><strong>ComfyUI 原生支持</strong></td><td>0.48.0 内置节点，不用装第三方插件</td></tr>
+    <tr><td><strong>中文标题几乎不写错</strong></td><td>4 次运行 4 次全对，含成语、竖排、期号</td></tr>
+    <tr><td><strong>版式有人排过的感觉</strong></td><td>字号层级、留白、页脚分栏都对</td></tr>
+    <tr><td><strong>编辑只改该改的</strong></td><td>Snapback 把未改像素换回原图</td></tr>
+    <tr><td><strong>一个模型两件事</strong></td><td>文生图和编辑同权重，不用切模型</td></tr>
+    <tr><td><strong>5 张参考图融合</strong></td><td>五件单品全还原</td></tr>
+    <tr><td><strong>24G 卡能跑</strong></td><td>int8 组合 18.7G，2MP 采样只要 8 秒</td></tr>
   </tbody>
 </table>
-<h3>不足</h3>
+
+<h2>不足</h2>
 <table>
   <thead><tr><th>不足</th><th>说明</th></tr></thead>
   <tbody>
-    <tr><td><strong>正文长段落必错</strong></td><td>同音替换（镜头→锋头）、近形替换（边界→之界）、短句复读</td></tr>
-    <tr><td><strong>无 alpha 通道</strong></td><td>VAE 输出 RGB，商品抠图要额外挂抠图节点</td></tr>
-    <tr><td><strong>画布跟参考图走</strong></td><td>多图融合时输出尺寸由第一张参考图决定，不能自由指定</td></tr>
-    <tr><td><strong>同 seed 也不复现</strong></td><td>开着 Magic Prompt，42/42 两次结果完全不同（官方也这么说）</td></tr>
-    <tr><td><strong>会自己加戏</strong></td><td>提示词没写的鸟、光斑、装饰会自动补，严格构图要关开关</td></tr>
-    <tr><td><strong>sage attention 不生效</strong></td><td>head_dim 256 不支持，每步刷一行报错日志</td></tr>
-    <tr><td><strong>许可限制</strong></td><td>非商用权重，年收 &gt;100 万美元或对外提供 API 都不行</td></tr>
-    <tr><td><strong>重跑方差大</strong></td><td>同一提示词 4 次：两次正文全对（其中一次错 2 个字）、两次崩字，换 seed 就换一种错法</td></tr>
+    <tr><td><strong>正文长段落必错</strong></td><td>同音（镜头→锋头）、近形（边界→之界）、短句复读</td></tr>
+    <tr><td><strong>无 alpha 通道</strong></td><td>VAE 输出 RGB，抠图要额外挂节点</td></tr>
+    <tr><td><strong>画布跟参考图走</strong></td><td>多图融合尺寸由第一张参考图决定</td></tr>
+    <tr><td><strong>同 seed 也不复现</strong></td><td>开 Magic Prompt 时 42/42 两次结果完全不同</td></tr>
+    <tr><td><strong>会自己加戏</strong></td><td>没写的光斑、飞鸟、装饰会自动补</td></tr>
+    <tr><td><strong>sage attention 不生效</strong></td><td>head_dim 256 不支持，回退 PyTorch</td></tr>
+    <tr><td><strong>许可限制</strong></td><td>非商用，年收 &gt;100 万美元或对外提供 API 都不行</td></tr>
   </tbody>
 </table>
-<div class="glow-line"></div>
-<h2>给你的建议</h2>
-<table>
-  <thead><tr><th>场景</th><th>建议</th></tr></thead>
-  <tbody>
-    <tr><td><strong>海报主标题 / 包装短句 / 杂志刊名</strong></td><td><strong>首选</strong>。8 字以内基本不会错，直接出图</td></tr>
-    <tr><td><strong>正文段落 / 长文案 / 多语言混排</strong></td><td><strong>别指望</strong>。让它出版式底图，文字层自己重排</td></tr>
-    <tr><td><strong>换背景、换光线、局部改物件</strong></td><td>好用。记住接 VAE、对齐 32 像素、留着 Snapback</td></tr>
-    <tr><td><strong>多图换装 / 融合主体</strong></td><td>好用，但画布尺寸跟第一张参考图走</td></tr>
-    <tr><td><strong>商品抠图</strong></td><td>要透明底就用 Qwen 那条链路；用 4.6 得补一个 RMBG</td></tr>
-    <tr><td><strong>批量出图（几百张）</strong></td><td>可以，30 秒/张；但关掉 Magic Prompt 能省 2/3 时间</td></tr>
-    <tr><td><strong>要严格按提示词构图</strong></td><td>关掉 Magic Prompt，用你自己的结构化 JSON caption</td></tr>
-    <tr><td><strong>商业项目</strong></td><td>先算营收线和用途，API 转售明确不允许</td></tr>
-  </tbody>
-</table>
-<div class="glow-line"></div>
-<h2>总结：它把"排版"这一环补上了，但只补了一半</h2>
-<p>回到开头的问题：<strong>它能不能替代"海报文字靠人排、编辑靠蒙版"？</strong></p>
-<div class="success-box">
-  <p><strong>编辑这一环，能。</strong> 15 秒换背景、Snapback 保住人物像素、五张参考图融合，这套流程已经能进生产线，比"手画蒙版 + img2img"快一个数量级。 <strong>排版这一环，只补了"标题"那一半。</strong> 4 次运行标题全对，版式像人排的；但正文段落经常崩字，而且错得很有规律——同音、近形、复读。</p>
-</div>
-<p>640 张文生图 + 4 次封面 + 1 次编辑 + 3 组 A/B 打下来，我对它的定位很清楚：</p>
-<p><strong>它不是"排版工具"，是"设计稿生成器"。</strong> 你给它参考图和一段描述，它给你一张有版式、有层级、标题正确的底图；剩下的正文、价格、条码、联系方式，还是得回到文本工具里排。这不丢人——把"构图和光影"和"字形排版"拆开看，它已经把难的那一半做完了。</p>
-<p>另外一个被低估的点：<strong>它的编辑是"加法"而不是"重画"。</strong> Snapback 的思路很土——算差异、把没变的贴回去——但效果比一堆"扩散模型自动保持一致性"的玄学可靠得多。代价也明确：你要改的如果是细微质感，它会把你改的贴回去。</p>
-<p>至于要不要换掉现有的 Qwen 链路：<strong>排版和文字的场景值得换，商品抠图和需要自由画布的场景别换。</strong> 两条链路并存，反而是现在最舒服的用法——4.6 出画面和版式，Qwen 出透明底和自由尺寸。</p>
+
 <div class="glow-line"></div>
 <footer>
-<h2>参考资料</h2>
+<h2>参考</h2>
 <ul class="ref-list">
-    <li><a href="https://docs.comfy.org/zh/tutorials/image/ideogram/ideogram-4-6" target="_blank">ComfyUI 官方教程：Ideogram 4.6 文生图与图像编辑</a> — 参数、节点、Snapback 说明</li>
-    <li><a href="https://modelscope.cn/models/ideogram-ai/Ideogram-4.6-dev-Comfy" target="_blank">ideogram-ai/Ideogram-4.6-dev-Comfy</a> — ModelScope 镜像（HF 为 gated 原仓）</li>
-    <li><a href="https://github.com/Comfy-Org/workflow_templates/blob/main/templates/image_ideogram_4_6_text_to_image.json" target="_blank">Comfy-Org/workflow_templates</a> — 官方文生图 / 图像编辑模板</li>
-    <li><a href="https://huggingface.co/ideogram-ai/Ideogram-4.6-dev-Comfy/blob/main/model_licenses/LICENSE-IDEOGRAM-4-6-NON-COMMERCIAL" target="_blank">Ideogram 4.6 Non-Commercial License</a> — 使用范围</li>
-    <li>本地脚本：<code>t2i_batch.py</code>（批量文生图）、<code>run_ideogram_multi.py</code>（多参考融合）、<code>classify2.py</code>（提示词分类）、<code>migrate_categories.py</code>（归档重编号）</li>
-    <li>产物目录：<code>img/ideogram_4.6_dev_t2i/{category}/</code>、<code>img/ideogram_4.6_dev_edit/</code></li>
+    <li><a href="https://github.com/Comfy-Org/workflow_templates" target="_blank">Comfy-Org/workflow_templates</a> — 官方文生图 / 图像编辑模板</li>
+    <li><a href="https://github.com/comfyanonymous/ComfyUI" target="_blank">comfyanonymous/ComfyUI</a> — 0.48.0 起原生支持 Ideogram 4.6</li>
+    <li><a href="https://github.com/UCreateAI/Ycz_ComfyUI" target="_blank">UCreateAI/Ycz_ComfyUI</a> — 本次实测的脚本、工作流与全部原图</li>
 </ul>
 </footer>
 
