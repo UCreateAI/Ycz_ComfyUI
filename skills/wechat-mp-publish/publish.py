@@ -126,8 +126,8 @@ BOX_CLASSES = ("intro-box", "warn-box", "section-note")
 
 MAX_CONTENT_CHARS = 20000      # 官方正文上限（判的是去掉标签后的可见正文，不是 HTML 源码）
 MAX_CONTENT_BYTES = 1_000_000  # 正文 HTML 不能超过 1MB
-MAX_TITLE_CHARS = 32           # draft/add：标题总长度不超过 32 个字
-MAX_AUTHOR_CHARS = 16          # draft/add：作者不超过 16 个字
+MAX_TITLE_CHARS = 64           # 文档写「≤32 字」，2026-12 实测平台按 64 字校验（35 字可通过）
+MAX_AUTHOR_CHARS = 16          # draft/add：作者不超过 16 个字（平台实测 8 字以上可能 45110）
 MAX_DIGEST_CHARS = 120         # draft/add：摘要不超过 120 个字
 MAX_UPLOAD_BYTES = 1_000_000   # uploadimg 单图 < 1MB
 MAX_BODY_WIDTH = 1440          # 正文图片最大宽度
