@@ -7,3 +7,6 @@ config/wechat_mp.yaml
 config/wechat_mp.yml
 skills/wechat-mp-publish/__pycache__/
 skills/wechat-mp-publish/.cache/
+skills/wechat-article-publish/__pycache__/
+skills/wechat-article-publish/.cache/
+skills/wechat-article-publish/references/article-style.md

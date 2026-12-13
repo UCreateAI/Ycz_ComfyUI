@@ -28,6 +28,25 @@ python skills/wechat-mp-publish/publish.py "articles/2026/12/Unlimited-SVG/Unlim
 
 **安全**：不要提交真实凭据，不要打印 AppSecret，不要把它写进文章或命令历史。
 
+### wechat-article-publish —— 实测文章整理 + 发布全流程
+
+完整说明：`skills/wechat-article-publish/SKILL.md`（结构模板见 `references/article-style.md`）
+
+```powershell
+# 1) 出 900×383 封面
+python skills/wechat-article-publish/scripts/make_cover.py --bg "articles/.../images/grid.webp" `
+  --title "xxx 实测" --subtitle "..." --highlight "..." --out "skills/wechat-mp-publish/.cache/covers/xxx.jpg"
+# 2) 查/删/验草稿
+python skills/wechat-article-publish/scripts/draft_admin.py list --count 10
+python skills/wechat-article-publish/scripts/draft_admin.py get <media_id> --expect "githubfast.com/..."
+python skills/wechat-article-publish/scripts/draft_admin.py delete <media_id>
+```
+
+- 文章默认按「示例为主」：规格 4 行、每个实验一张图 + 一句结论、过程/踩坑全部删掉、参考只留 GitHub
+- md 与同名 html 必须同步改；md 是发布源，html 是展示版
+- 文末仓库地址（GitHub + githubfast 克隆）由 `publish.py` 自动加；正文里已写过就不再重复
+- 图标 / 封面等本机产物放 `skills/*/.cache/`（已 gitignore）
+
 ## 约定
 
 - 文章图片使用相对路径 `images/xxx.webp`，不要改成外链
