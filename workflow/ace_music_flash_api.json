@@ -1,0 +1,92 @@
+{
+ "1": {
+  "class_type": "CheckpointLoaderSimple",
+  "inputs": {
+   "ckpt_name": "ace_music_v1_flash_int8_convrot.safetensors"
+  }
+ },
+ "2": {
+  "class_type": "TextEncodeAceMusicFlash",
+  "inputs": {
+   "clip": [
+    "1",
+    1
+   ],
+   "caption": "Industrial electronic rock at 190 BPM in E minor, 4/4.\n\nVocals: male, raspy screamed delivery with a torn edge; verse pulled back, chorus layered with stacked harmonies.\n\nInstrumentation: distorted electric guitar power chords as the skeleton, high-voltage synth noise pulsing underneath, heavy kick and sharp snare hitting fast, industrial sample accents in the chorus.\n\nStructure: hard rhythmic intro straight into the chorus, verse-chorus stacks repeated, bridge leaves only vocal and snare, final chorus cuts off abruptly with a little reverb tail.\n\nMix: industrial rock, drums forward, vocal close and intimate, wide but dense.",
+   "lyrics": "\n[Intro: Layered Vocal Harmonies]\n(Ooooh-ooh-ooh)\n(Ooooh-ooh-ooh)\n(Ooooh-ooh-ooh)\n(Ooooh-ooh-ooh)\n\n[Verse 1]\n圣水寺的钟声 被月光推过江面\n我站在三江口 看影子碎成银片\n佛言万法皆空，似流水静无言；\n我求一轮清辉，照故乡月长圆。\n\n[Chorus]\n李白捞过月的地方 水波还在荡漾\n一只白鹭踏水飞起 翅尖划破时间\n\n[Chorus]\n月光照着富乐山下\n千年一刹\n涪江不问谁在天涯\n只把月华 轻轻洒\n\n[Chorus]\n涪江的月光 落在我手掌\n流了三千里的水 还是那江斩不断的愁\n那轮唐时的月亮 今晚照在我故乡\n岁月把故事写成 一首唱不尽的温柔\n\n[Post-Chorus]\n\n圣水寺的钟声，涪江的月光，\n三江不语月影长， 悬着旧时的月亮，\n科技城的灯火 把江面染成金黄。\n涪江夜渡的船 推开满江的寒霜。\n\n\n[Outro: Layered Vocal Harmonies]\n(Ooooh-ooh-ooh)\n[Music fades out]\n",
+   "duration": 120.0,
+   "seed": 42,
+   "use_abc": false
+  }
+ },
+ "3": {
+  "class_type": "EmptyAceMusicFlashLatentAudio",
+  "inputs": {
+   "seconds": [
+    "2",
+    1
+   ],
+   "batch_size": 1
+  }
+ },
+ "4": {
+  "class_type": "ConditioningZeroOut",
+  "inputs": {
+   "conditioning": [
+    "2",
+    0
+   ]
+  }
+ },
+ "5": {
+  "class_type": "KSampler",
+  "inputs": {
+   "model": [
+    "1",
+    0
+   ],
+   "seed": 42,
+   "steps": 15,
+   "cfg": 1.0,
+   "sampler_name": "ab3",
+   "scheduler": "simple",
+   "denoise": 1.0,
+   "positive": [
+    "2",
+    0
+   ],
+   "negative": [
+    "4",
+    0
+   ],
+   "latent_image": [
+    "3",
+    0
+   ]
+  }
+ },
+ "6": {
+  "class_type": "VAEDecodeAudio",
+  "inputs": {
+   "samples": [
+    "5",
+    0
+   ],
+   "vae": [
+    "1",
+    2
+   ]
+  }
+ },
+ "7": {
+  "class_type": "SaveAudioAdvanced",
+  "inputs": {
+   "audio": [
+    "6",
+    0
+   ],
+   "filename_prefix": "audio/ace_music_flash/song",
+   "format": "flac"
+  }
+ }
+}

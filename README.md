@@ -19,7 +19,7 @@
 - ComfyUI：`0.46.0`（Python 3.11）
 - 主要模型：Z-Image Turbo、Krea 2、Qwen-Image 2.1
 - 附带自研保存节点：[`YczSaveImages`](custom_nodes/YczSaveImages/README.md)
-- 实测文章：**47 篇**，按主题索引见 [文章 · Articles](#articles)
+- 实测文章：**48 篇**，按主题索引见 [文章 · Articles](#articles)
 
 ## 图片精选 · Gallery
 
@@ -67,7 +67,7 @@
 
 ```
 Ycz/
-├─ articles/                      # 实测文章 47 篇（按 年/月/主题 归档）
+├─ articles/                      # 实测文章 48 篇（按 年/月/主题 归档）
 ├─ img/                           # 图像作品（图片 + 同名工作流 JSON）
 │  ├─ zimg/                       # Z-Image Turbo 系列，1600 张
 │  ├─ krea2/                      # Krea 2 Turbo，374 张
@@ -82,7 +82,7 @@ Ycz/
 │  └─ flash_talk/
 ├─ audio/                         # AI 歌曲（歌词由我构思，见 audio/README.md；波形图在 audio/waveforms/）
 │  ├─ ace_step_1.5_turbo/         # ACE-Step 1.5，20 首
-│  ├─ ace_music_v1_flash/         # ACE Music V1 Flash，6 首（独立程序）
+│  ├─ ace_music_v1_flash/         # ACE Music V1 Flash，9 首（6 首独立程序 + 3 首 ComfyUI 版）
 │  ├─ YuE2/                       # YuE2，2 首
 │  └─ minimax_music3/             # MiniMax Music 3，1 首
 ├─ input/                         # 部分工作流用到的输入素材
@@ -192,10 +192,10 @@ Qwen-Image 2.1 的三个模型来自 Hugging Face 官方仓库 [`Comfy-Org/Qwen-
 
 ## AI 音乐 · Music
 
-`audio/` 是 AI 歌曲，共 **29** 首（约 101 MB）：主题、框架、情感和歌词初稿都由我提供，DeepSeek 免费服务负责润色字句，ACE-Step 1.5 / ACE Music V1 Flash / MiniMax Music 3 / YuE2 负责编曲与演唱。每首 MP3 的 ID3 `TXXX` 帧里都存了生成它的参数（ComfyUI 的 API 格式 prompt，或 ACE Music 的 caption / lyrics / seed / 计划字段），可还原。
+`audio/` 是 AI 歌曲，共 **32** 首（约 112 MB）：主题、框架、情感和歌词初稿都由我提供，DeepSeek 免费服务负责润色字句，ACE-Step 1.5 / ACE Music V1 Flash / MiniMax Music 3 / YuE2 负责编曲与演唱。每首 MP3 的 ID3 `TXXX` 帧里都存了生成它的参数（ComfyUI 的 API 格式 prompt，或 ACE Music 的 caption / lyrics / seed / 计划字段），可还原。
 
 <table>
-<tr><td align="center" valign="top" width="25%"><a href="audio/ace_step_1.5_turbo/圣水寺的钟声.mp3"><img src="audio/waveforms/ace_step_1.5_turbo/圣水寺的钟声.webp" width="240" loading="lazy"></a><br><b>ACE-Step 1.5 Turbo</b><br><sub>20 首</sub></td><td align="center" valign="top" width="25%"><a href="audio/ace_music_v1_flash/圣水寺的钟声4.mp3"><img src="audio/waveforms/ace_music_v1_flash/圣水寺的钟声4.webp" width="240" loading="lazy"></a><br><b>ACE Music V1 Flash</b><br><sub>6 首</sub></td><td align="center" valign="top" width="25%"><a href="audio/YuE2/cover_00001.mp3"><img src="audio/waveforms/YuE2/cover_00001.webp" width="240" loading="lazy"></a><br><b>YuE2</b><br><sub>2 首</sub></td><td align="center" valign="top" width="25%"><a href="audio/minimax_music3/m_00004.mp3"><img src="audio/waveforms/minimax_music3/m_00004.webp" width="240" loading="lazy"></a><br><b>MiniMax Music 3</b><br><sub>1 首</sub></td></tr>
+<tr><td align="center" valign="top" width="25%"><a href="audio/ace_step_1.5_turbo/圣水寺的钟声.mp3"><img src="audio/waveforms/ace_step_1.5_turbo/圣水寺的钟声.webp" width="240" loading="lazy"></a><br><b>ACE-Step 1.5 Turbo</b><br><sub>20 首</sub></td><td align="center" valign="top" width="25%"><a href="audio/ace_music_v1_flash/圣水寺的钟声4.mp3"><img src="audio/waveforms/ace_music_v1_flash/圣水寺的钟声4.webp" width="240" loading="lazy"></a><br><b>ACE Music V1 Flash</b><br><sub>9 首</sub></td><td align="center" valign="top" width="25%"><a href="audio/YuE2/cover_00001.mp3"><img src="audio/waveforms/YuE2/cover_00001.webp" width="240" loading="lazy"></a><br><b>YuE2</b><br><sub>2 首</sub></td><td align="center" valign="top" width="25%"><a href="audio/minimax_music3/m_00004.mp3"><img src="audio/waveforms/minimax_music3/m_00004.webp" width="240" loading="lazy"></a><br><b>MiniMax Music 3</b><br><sub>1 首</sub></td></tr>
 </table>
 
 精选试听（波形来自音频本身，点击播放）：
@@ -209,6 +209,7 @@ Qwen-Image 2.1 的三个模型来自 Hugging Face 官方仓库 [`Comfy-Org/Qwen-
 | 西域的美声 | 西域融合 · 都塔尔、热瓦普、达甫鼓 | 2:00 | <a href="audio/ace_step_1.5_turbo/西域的美声.mp3"><img src="audio/waveforms/ace_step_1.5_turbo/西域的美声.webp" width="240" loading="lazy" alt="西域的美声"></a><br>[▶ 播放](audio/ace_step_1.5_turbo/西域的美声.mp3) |
 | 圣水寺的钟声4 | 中国摇滚 · ACE Music Flash 版，同一首词 | 2:00 | <a href="audio/ace_music_v1_flash/圣水寺的钟声4.mp3"><img src="audio/waveforms/ace_music_v1_flash/圣水寺的钟声4.webp" width="240" loading="lazy" alt="圣水寺的钟声4"></a><br>[▶ 播放](audio/ace_music_v1_flash/圣水寺的钟声4.mp3) |
 | 涪江晚唱 | 国风流行 · 涪江夜、拆掉的旧桥 | 1:30 | <a href="audio/ace_music_v1_flash/涪江晚唱.mp3"><img src="audio/waveforms/ace_music_v1_flash/涪江晚唱.webp" width="240" loading="lazy" alt="涪江晚唱"></a><br>[▶ 播放](audio/ace_music_v1_flash/涪江晚唱.mp3) |
+| 圣水寺的钟声（ComfyUI） | 中国摇滚 · 同一首词的 ComfyUI 版 | 2:00 | <a href="audio/ace_music_v1_flash/comfyui/圣水寺的钟声_ComfyUI.mp3"><img src="audio/waveforms/ace_music_v1_flash/comfyui/圣水寺的钟声_ComfyUI.webp" width="240" loading="lazy" alt="圣水寺的钟声 ComfyUI"></a><br>[▶ 播放](audio/ace_music_v1_flash/comfyui/圣水寺的钟声_ComfyUI.mp3) |
 | cover_00001 | 爵士流行 · 午夜城市与陪伴 | 3:41 | <a href="audio/YuE2/cover_00001.mp3"><img src="audio/waveforms/YuE2/cover_00001.webp" width="240" loading="lazy" alt="cover_00001"></a><br>[▶ 播放](audio/YuE2/cover_00001.mp3) |
 | t2m_00003 | 独立流行 · 晨光与街道 | 1:34 | <a href="audio/YuE2/t2m_00003.mp3"><img src="audio/waveforms/YuE2/t2m_00003.webp" width="240" loading="lazy" alt="t2m_00003"></a><br>[▶ 播放](audio/YuE2/t2m_00003.mp3) |
 | m_00004 | 民谣 · 屋檐、炊烟、旧相册 | 2:17 | <a href="audio/minimax_music3/m_00004.mp3"><img src="audio/waveforms/minimax_music3/m_00004.webp" width="240" loading="lazy" alt="m_00004"></a><br>[▶ 播放](audio/minimax_music3/m_00004.mp3) |
@@ -218,18 +219,18 @@ Qwen-Image 2.1 的三个模型来自 Hugging Face 官方仓库 [`Comfy-Org/Qwen-
 <a id="articles"></a>
 ## 文章 · Articles
 
-`articles/` 里是我写的 **47 篇**实测与思考，按 `年/月/主题` 归档。下面按主题归类，点标题即可阅读；配图和音视频都在各自文章目录的 `images/`、`media/` 下，克隆后可以完全离线查看。完整索引见 [`articles/README.md`](articles/README.md)。
+`articles/` 里是我写的 **48 篇**实测与思考，按 `年/月/主题` 归档。下面按主题归类，点标题即可阅读；配图和音视频都在各自文章目录的 `images/`、`media/` 下，克隆后可以完全离线查看。完整索引见 [`articles/README.md`](articles/README.md)。
 
 | 分类 | 篇数 |
 | --- | ---: |
 | [图像生成与编辑](#articles-image) | 15 |
 | [视频生成与修复](#articles-video) | 4 |
 | [3D 生成](#articles-3d) | 2 |
-| [音乐生成](#articles-music) | 4 |
+| [音乐生成](#articles-music) | 5 |
 | [本地大模型](#articles-llm) | 7 |
 | [Agent 与自动化](#articles-agent) | 7 |
 | [行业观察](#articles-essay) | 8 |
-| **合计** | **47** |
+| **合计** | **48** |
 
 <a id="articles-image"></a>
 ### 图像生成与编辑
@@ -279,6 +280,7 @@ Qwen-Image 2.1 的三个模型来自 Hugging Face 官方仓库 [`Comfy-Org/Qwen-
 | [MiniMax Music 3 实测](articles/2026/8/MiniMax-Music-3/MiniMax-Music-3实测.md) | 2026-08 | 长结构更稳，人声与编曲质感提升 |
 | [YuE2 音乐生成实测](articles/2026/9/YuE2/YuE2音乐生成实测.md) | 2026-09 | 可编辑 ABC 乐谱，支持 Agentic 迭代 |
 | [ACE Music V1 Flash 实测](articles/2026/12/ACE-Music-V1-Flash/ACE-Music-V1-Flash实测.md) | 2026-12 | 24G 卡 2 分钟曲 186 秒出，中文提示词会被改写 |
+| [ComfyUI 跑 ACE Music Flash](articles/2026/12/ACE-Music-V1-Flash-ComfyUI/ACE-Music-V1-Flash-ComfyUI实测.md) | 2026-12 | ComfyUI 0.49 原生支持，2 分钟曲 33 秒出 |
 
 <a id="articles-llm"></a>
 ### 本地大模型

@@ -4,7 +4,7 @@
 
 一句话概括：我不会编曲，也唱不了，但我知道我想说什么；AI 补上了乐器和人声。
 
-- 共 **29 首**（ACE-Step 1.5 二十首、ACE Music V1 Flash 六首、YuE2 两首、MiniMax Music 3 一首），约 **101 MB**
+- 共 **32 首**（ACE-Step 1.5 二十首、ACE Music V1 Flash 九首、YuE2 两首、MiniMax Music 3 一首），约 **112 MB**
 - 格式：MP3（VBR V0），每首都内嵌了生成它的完整提示词，可还原，见 [内嵌工作流](#内嵌工作流)
 - `ace_music_v1_flash/` 里每首歌旁边有同名 `.lrc` 歌词文本（`[ti:]` 等标签 + 纯文本行，**没有时间轴**，播放器不会滚动，只作歌词对照；器乐曲《晨雾》没有歌词文件）
 - 语言：中文为主（ACE-Step 曲目全部 `language=zh`）
@@ -54,7 +54,7 @@
 ```
 audio/
 ├─ ace_step_1.5_turbo/     # 20 首，主力：ACE-Step 1.5 本地生成
-├─ ace_music_v1_flash/     # 6 首：ACE Music V1 Flash（独立程序，不是 ComfyUI 节点）；每首配 .lrc 歌词
+├─ ace_music_v1_flash/     # 9 首：6 首独立程序 + 3 首 ComfyUI 版（comfyui/ 子目录）；每首配 .lrc 歌词
 ├─ YuE2/                   # 2 首：旋律改编（cover）与 text-to-music 试验
 └─ minimax_music3/         # 1 首：MiniMax Music 3 生成的叙事民谣
 ```
@@ -90,6 +90,9 @@ audio/
 | ace_music_v1_flash/涪江晚唱 | 国风流行（新词） | 1:30 | 120 · C | 涪江夜、拆掉的旧桥，Flash 版 |
 | ace_music_v1_flash/Paper Boats | 独立民谣（英文词） | 1:30 | 188 · G | 纸船顺雨水漂走，写给回不去的街角 |
 | ace_music_v1_flash/晨雾 | 钢琴 + 弦乐（器乐） | 1:30 | 65 · C | 晨雾里的钢琴与弦乐，`--abc` 生成乐谱的曲子 |
+| ace_music_v1_flash/comfyui/圣水寺的钟声_ComfyUI | 中国摇滚（ComfyUI 版） | 2:00 | 94 · Em | 同一首词的 ComfyUI 出片，32.5 秒跑完 |
+| ace_music_v1_flash/comfyui/涪江晚唱_ComfyUI | 国风流行（ComfyUI 版） | 1:30 | 97 · Dm | 同词，ComfyUI 版，动态 6.1 LU |
+| ace_music_v1_flash/comfyui/晨雾_ComfyUI | 钢琴 + 弦乐（器乐，ComfyUI 版） | 1:30 | 65 · C | ComfyUI 版器乐，频谱重心 1080 Hz |
 
 ## 内嵌工作流
 
@@ -115,6 +118,8 @@ audio/
 模型请从各自官方发布页获取；
 
 **ACE Music V1 Flash 例外**：它不是 ComfyUI 节点，用独立程序 `acemusic` 和自己的模型目录（`lm/` 3.9G + `dit/` 5.6G + `decoder/` 0.7G ≈ 9.8G，另有 int8 / int4 版本）。Windows 上没有 vLLM，语言模型用 `--lm-backend transformers`（BF16）；装上 `triton-windows` 后文本模型约 18~20 tok/s，首次运行要花 ~75 秒编译。
+
+不过 ComfyUI 从 **0.49.0** 起也原生支持它：把 Comfy-Org 打包的单文件 `ace_music_v1_flash_int8_convrot.safetensors`（6.92G）放进 `models/checkpoints/`，用 `AceMusicFlashGenerateABC` / `TextEncodeAceMusicFlash` / `EmptyAceMusicFlashLatentAudio` 三个节点即可（`comfyui/` 子目录里的三首就是这条路出的，120 秒曲 32.5 秒）。区别：ComfyUI 版更快、能接节点，但不做响度归一、没有流式。
 
 ## 生成参数
 
