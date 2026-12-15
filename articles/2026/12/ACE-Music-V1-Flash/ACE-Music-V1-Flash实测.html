@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>本地实测 ACE Music V1 Flash：2 分钟的歌 186 秒出，中文提示词会被改写</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --card: #f8fafc;
+    --border: #e2e8f0;
+    --accent: #0891b2;
+    --accent2: #7c3aed;
+    --text: #1e293b;
+    --muted: #64748b;
+    --code-bg: #f1f5f9;
+    --green: #059669;
+    --red: #dc2626;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.8;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(8,145,178,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 20%, rgba(124,58,237,0.04) 0%, transparent 50%),
+      radial-gradient(ellipse at 50% 100%, rgba(5,150,105,0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .grid-bg {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-image:
+      linear-gradient(rgba(8,145,178,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(8,145,178,0.05) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+    position: relative;
+    z-index: 1;
+  }
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    padding-bottom: 32px;
+    border-bottom: 1px solid var(--border);
+  }
+  .tag {
+    display: inline-block;
+    padding: 4px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .tag-codex { background: rgba(8,145,178,0.12); color: var(--accent); border: 1px solid rgba(8,145,178,0.3); }
+  .tag-llama { background: rgba(124,58,237,0.12); color: var(--accent2); border: 1px solid rgba(124,58,237,0.3); }
+  .tag-local { background: rgba(5,150,105,0.12); color: var(--green); border: 1px solid rgba(5,150,105,0.3); }
+  .tags { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+  h1 {
+    font-size: 1.72rem;
+    font-weight: 700;
+    line-height: 1.4;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 20px;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 1.05rem;
+    font-style: italic;
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: left;
+  }
+  h2 {
+    font-size: 1.4rem;
+    font-weight: 600;
+    margin: 56px 0 20px;
+    padding-left: 16px;
+    border-left: 3px solid var(--accent);
+    color: #0f172a;
+  }
+  h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 36px 0 14px;
+    color: var(--accent);
+  }
+  p { margin: 14px 0; color: var(--text); }
+  .intro-box {
+    background: linear-gradient(135deg, rgba(124,58,237,0.08), rgba(8,145,178,0.08));
+    border: 1px solid rgba(124,58,237,0.2);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .intro-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--accent2), var(--accent));
+  }
+  .success-box {
+    background: linear-gradient(135deg, rgba(16,185,129,0.08), rgba(0,229,255,0.08));
+    border: 1px solid rgba(16,185,129,0.2);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .success-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, var(--green), var(--accent));
+  }
+  .warn-box {
+    background: linear-gradient(135deg, rgba(245,158,11,0.08), rgba(239,68,68,0.06));
+    border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 12px;
+    padding: 24px 28px;
+    margin: 24px 0;
+    position: relative;
+    overflow: hidden;
+  }
+  .warn-box::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, #f59e0b, var(--red));
+  }
+  .quote {
+    border-left: 3px solid var(--accent2);
+    padding: 16px 20px;
+    margin: 24px 0;
+    background: rgba(124,58,237,0.06);
+    border-radius: 0 8px 8px 0;
+    color: var(--muted);
+    font-style: italic;
+  }
+  .quote strong { color: var(--accent); font-style: normal; }
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 24px;
+    margin: 20px 0;
+    overflow-x: auto;
+    position: relative;
+  }
+  pre::before {
+    content: 'ENV';
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    opacity: 0.5;
+  }
+  pre.cmd::before { content: 'CMD'; }
+  pre.log::before { content: 'LOG'; }
+  pre.xml::before { content: 'SVG'; }
+  pre code {
+    font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+    font-size: 0.86rem;
+    color: var(--accent);
+    line-height: 1.7;
+    white-space: pre;
+  }
+  .cmd-line { color: #f472b6; }
+  .flag { color: var(--green); }
+  .val { color: #fbbf24; }
+  .err { color: var(--red); }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 24px 0;
+    background: var(--card);
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  th {
+    background: rgba(0,229,255,0.08);
+    color: var(--accent);
+    font-weight: 600;
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 0.88rem;
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 11px 14px;
+    border-top: 1px solid var(--border);
+    font-size: 0.88rem;
+    color: var(--text);
+  }
+  tr:hover td { background: rgba(0,229,255,0.03); }
+  .check { color: var(--green); }
+  .cross { color: var(--red); }
+  ul, ol { margin: 14px 0 14px 22px; }
+  li { margin: 8px 0; }
+  .bullet-ok { color: var(--green); font-weight: bold; }
+  footer {
+    margin-top: 64px;
+    padding-top: 24px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  footer a { color: var(--accent); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  footer h2 { text-align: left; margin-top: 0; }
+  .ref-list { list-style: none; margin: 16px 0; padding: 0; }
+  .ref-list li {
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+  }
+  .ref-list li:last-child { border-bottom: none; }
+  .glow-line {
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), transparent);
+    margin: 48px 0;
+    border-radius: 2px;
+  }
+  .img-show { text-align: center; margin: 24px 0; }
+  .img-show img {
+    max-width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 16px rgba(15,23,42,0.06);
+  }
+  .img-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 24px 0; }
+  .img-grid .img-show { margin: 0; }
+  @media (max-width: 640px) { .img-grid { grid-template-columns: 1fr; } }
+  .img-show .cap {
+    display: block;
+    margin-top: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+  }
+  .section-note {
+    background: rgba(124,58,237,0.06);
+    border: 1px solid rgba(124,58,237,0.15);
+    border-radius: 10px;
+    padding: 18px 22px;
+    margin: 20px 0;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+  .section-note strong { color: var(--accent2); }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    h1 { font-size: 1.5rem; }
+    .container { padding: 24px 16px 60px; }
+    table { font-size: 0.78rem; }
+    th, td { padding: 8px 9px; }
+    pre code { font-size: 0.76rem; }
+  }
+  audio { width: 100%; margin: 14px 0; }
+</style>
+</head>
+<body>
+<div class="grid-bg"></div>
+<div class="container">
+<header>
+  <div class="tags">
+    <span class="tag tag-codex">ACE Music V1 Flash</span>
+    <span class="tag tag-local">本地实测</span>
+    <span class="tag tag-llama">音乐生成</span>
+  </div>
+  <h1>本地实测 ACE Music V1 Flash：<br>2 分钟的歌 186 秒出，中文提示词会被改写</h1>
+  <p class="subtitle">24G 的 4090D + Windows，10 次生成、全部 48 kHz 立体声。速度稳在 20 tok/s，成曲长度精确到 0.1 秒，响度统一 -16 LUFS；但它会先把你写的提示词改写成一段英文计划，中文里写的人声性别、民族乐器，经常被改掉。</p>
+</header>
+
+<div class="section-note">
+  <p style="margin:0 0 10px;"><strong>想复现的，先 clone 仓库：</strong></p>
+  <p style="margin:6px 0;">GitHub：<code>git clone https://github.com/UCreateAI/Ycz_ComfyUI</code></p>
+  <p style="margin:6px 0;">国内加速：<code>git clone https://githubfast.com/UCreateAI/Ycz_ComfyUI.git</code>（githubfast 只能 clone，不能网页查看）</p>
+</div>
+
+<div class="glow-line"></div>
+
+<h2>规格</h2>
+<table>
+  <thead><tr><th>项</th><th>值</th></tr></thead>
+  <tbody>
+    <tr><td>权重</td><td>语言模型 3.9G（BF16）+ DiT 5.6G + 音频解码器 0.7G ≈ <strong>9.8G</strong>（另有 int8 / int4 版本可换）</td></tr>
+    <tr><td>采样</td><td>文本模型每秒音频 25 个 token，15 步 <code>ab3</code>；DiT 一窗 768 帧，解码器直接出 48 kHz</td></tr>
+    <tr><td>输出</td><td>48 kHz 立体声，最长 10 分钟，30 种语言，内置 200 个示例</td></tr>
+    <tr><td>许可</td><td>权重为 ACE Music v1 Flash Community License（可商用，但对外产品要放「ACE Music」链接）；代码 Apache 2.0</td></tr>
+  </tbody>
+</table>
+
+<div class="warn-box"><p><strong>它<u>不是</u> ComfyUI 插件：</strong>是一套独立程序 <code>acemusic</code>（Rust 命令行 + Python 推理环境），和 ComfyUI 不共用模型目录。Windows 上没有 vLLM，语言模型只能走 <code>--lm-backend transformers</code> 的 BF16 基线。</p></div>
+
+<div class="glow-line"></div>
+
+<h2>速度：一首 2 分钟的歌，186 秒</h2>
+<p>6 首正式曲目（外加 4 次参数对照）全部成功，没有一次失败或中途崩。文本模型采样速度 <strong>18.3~20.6 tok/s</strong>，成曲时长和 <code>--duration</code> 精确对上（要 120 秒就出 119.6~119.9 秒）。</p>
+<div class="img-show"><img src="images/speed.webp" alt="生成耗时"><span class="cap">灰：成曲时长；青：全流程耗时（含 11 秒模型加载）；紫线：其中文本模型采样占的时间——它几乎决定总耗时，DiT 和解码器只占几秒</span></div>
+<table>
+  <thead><tr><th>曲目</th><th>成曲</th><th>music tokens</th><th>文本模型采样</th><th>tok/s</th><th>首段音频</th><th>全流程</th></tr></thead>
+  <tbody>
+    <tr><td>圣水寺的钟声3</td><td>119.7 s</td><td>2993</td><td>152.4 s</td><td>19.6</td><td>41.5 s</td><td>186 s</td></tr>
+    <tr><td>圣水寺的钟声4</td><td>119.9 s</td><td>2998</td><td>145.8 s</td><td>20.6</td><td>38.1 s</td><td>181 s</td></tr>
+    <tr><td>绵阳啊绵阳2</td><td>119.6 s</td><td>2992</td><td>163.9 s</td><td>18.3</td><td>41.3 s</td><td>199 s</td></tr>
+    <tr><td>涪江晚唱</td><td>89.9 s</td><td>2248</td><td>113.5 s</td><td>19.8</td><td>41.7 s</td><td>151 s</td></tr>
+    <tr><td>Paper Boats</td><td>90.0 s</td><td>2250</td><td>110.3 s</td><td>20.4</td><td>38.6 s</td><td>142 s</td></tr>
+    <tr><td>晨雾（器乐）</td><td>89.5 s</td><td>2238</td><td>109.9 s</td><td>20.4</td><td>38.3 s</td><td>171 s</td></tr>
+  </tbody>
+</table>
+<p>「首段音频」是从开始采样到第一个 768 帧窗口渲染完的时间：<strong>约 40 秒就能听到开头</strong>，之后边写边渲染。显存峰值 <strong>13.3 GB</strong>（60 秒曲目实测），24G 卡很宽松。</p>
+<p>装上 <code>triton-windows</code> 后文本模型快约 14%，但首次运行要先编译：DiT 单窗从 2.2 秒降到 1.2 秒，解码器单窗反而从 3.3 秒涨到 29.8 秒，30 秒曲目整首多花约 75 秒；第二次起才回到 3.2 秒。</p>
+
+<div class="glow-line"></div>
+
+<h2>它先改你的提示词，再作曲</h2>
+<p>Flash 的链路是「计划 → 乐谱/音乐 token → DiT → 解码器」。<strong>第一步的计划阶段会把你的描述改写成一段英文 caption，并自己定 BPM 和调式</strong>——提示词里写的数字只是建议。</p>
+<table>
+  <thead><tr><th>曲目</th><th>提示词里写的</th><th>计划阶段实际决定的</th><th>结果</th></tr></thead>
+  <tbody>
+    <tr><td>圣水寺的钟声3（中文提示）</td><td>电子摇滚 190 BPM E 小调，男声嘶吼</td><td>100 BPM G 大调，「sentimental C-pop ballad … female lead vocal」</td><td><strong>风格和人声性别都变了</strong></td></tr>
+    <tr><td>圣水寺的钟声4（同一段提示的英文版）</td><td>同上</td><td>97 BPM E 小调，「anthemic C-rock … Mandarin male lead」</td><td>调性对上，男声保住</td></tr>
+    <tr><td>绵阳啊绵阳2</td><td>流行摇滚 128 BPM E 大调，男声</td><td>130 BPM E 大调，male lead</td><td>基本对上</td></tr>
+    <tr><td>涪江晚唱</td><td>国风 96 BPM D 羽调，古筝 + 箫，女声</td><td>120 BPM C 大调，「C-pop ballad … male lead, acoustic guitar」</td><td><strong>民族乐器、女声都没了</strong></td></tr>
+    <tr><td>Paper Boats</td><td>indie folk 92 BPM G 大调，男声</td><td>188 BPM G 大调</td><td>调对上，BPM 翻倍</td></tr>
+  </tbody>
+</table>
+<div class="warn-box"><p><strong>规律：</strong>同样的内容写成英文提示词，保留度明显更高。《圣水寺的钟声》两版用的是同一份歌词、同一段风格描述，中文版被改写成抒情女声流行，英文版保住了「C-rock + 男声」，BPM 也从 190 折到 97。想让风格落地，<strong>提示词建议直接写英文</strong>；BPM 别指望精确复现，实测 6 次只有 128→130 一次接近。</p></div>
+
+<div class="img-grid">
+  <div class="img-show"><img src="images/wave_shengshuisi3.webp" alt="中文提示波形"><span class="cap">中文提示 → 抒情女声，能量平缓</span></div>
+  <div class="img-show"><img src="images/wave_shengshuisi4.webp" alt="英文提示波形"><span class="cap">英文提示 → 摇滚版，前 40 秒只有人声铺底，之后鼓和吉他一起进</span></div>
+</div>
+
+<div class="glow-line"></div>
+
+<h2>同词 A/B：和 ACE-Step 1.5 比</h2>
+<p>下面两首用的是同一份歌词（仓库里《圣水寺的钟声》原词），上 Flash、下 ACE-Step 1.5 Turbo。</p>
+<div class="img-show"><img src="images/spec_flash_vs_acestep.webp" alt="频谱对比"><span class="cap">上：Flash（100 BPM，G 大调）；下：ACE-Step（190 BPM，E 小调）。Flash 的高频能量铺得更满，ACE-Step 的鼓点更规整、段落切得更硬</span></div>
+<div class="img-grid">
+  <div class="img-show"><img src="images/wave_shengshuisi3.webp" alt="Flash 波形"><span class="cap">Flash：整首能量平缓，没有大起大落</span></div>
+  <div class="img-show"><img src="images/wave_acestep_shengshuisi.webp" alt="ACE-Step 波形"><span class="cap">ACE-Step：副歌明显顶起来，动态更大</span></div>
+</div>
+<table>
+  <thead><tr><th>指标</th><th>圣水寺3（Flash·中文提示）</th><th>圣水寺4（Flash·英文提示）</th><th>圣水寺（ACE-Step 1.5）</th></tr></thead>
+  <tbody>
+    <tr><td>综合响度</td><td>-16.0 LUFS</td><td>-16.0 LUFS</td><td><strong>-11.2 LUFS</strong></td></tr>
+    <tr><td>动态范围 LRA</td><td>5.2 LU</td><td>11.1 LU</td><td>7.6 LU</td></tr>
+    <tr><td>真峰值</td><td>-2.1 dBFS</td><td>-1.7 dBFS</td><td><strong>+0.9 dBFS</strong></td></tr>
+    <tr><td>频谱重心 / 立体声宽度</td><td>5442 Hz / 0.24</td><td>3832 Hz / 0.37</td><td>4022 Hz / 0.39</td></tr>
+  </tbody>
+</table>
+<div class="img-show"><img src="images/loudness.webp" alt="响度与峰值"><span class="cap">6 首 Flash 全部落在 -16.0 LUFS、峰值不超 -1 dBFS；两首 ACE-Step 是 -11.2 / -11.6 LUFS，峰值 +0.9 / +0.3 dBFS，已经过 0 dBFS</span></div>
+<p>Flash 一出手就是<strong>统一 -16 LUFS、不削顶</strong>，直接丢进视频里不用再压限；ACE-Step 更响、更冲，但要自己留 1~2 dB 余量。</p>
+<p>试听（本机 4090D 实出，48 kHz）：</p>
+<audio controls src="media/shengshuisi4.mp3"></audio>
+<audio controls src="media/acestep_shengshuisi.mp3"></audio>
+
+<div class="glow-line"></div>
+
+<h2>歌词到底唱了没有：Whisper 反向验收</h2>
+<p>没有耳朵也能验一部分：拿 Whisper large-v3-turbo 把成曲转写回来，和原词比对「歌词被唱出来的比例」。</p>
+<table>
+  <thead><tr><th>曲目</th><th>原词字数</th><th>转写命中</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td>Paper Boats（英文）</td><td>523</td><td><strong>97.9%</strong></td><td>几乎逐句对上，无幻听，英文咬字很干净</td></tr>
+    <tr><td>涪江晚唱</td><td>160</td><td>75.6%</td><td>主歌副歌都能对上</td></tr>
+    <tr><td>圣水寺3</td><td>211</td><td>74.9%</td><td>开头一大段是「嗚嗚」铺底</td></tr>
+    <tr><td>圣水寺4</td><td>211</td><td>39.8%</td><td>中段被整块幻听打断</td></tr>
+    <tr><td>绵阳啊绵阳2</td><td>179</td><td>19.0%</td><td>被「哦哦哦」淹没</td></tr>
+    <tr><td>圣水寺（ACE-Step）</td><td>211</td><td>37.9%</td><td>前奏 4 段 Ooooh 占了词的时间</td></tr>
+  </tbody>
+</table>
+<div class="warn-box"><p><strong>这个指标只能当粗筛：</strong>Whisper 在间奏和人声铺底处会自己编词（转写里插入「欢迎订阅」「優優獨播劇場」这种整块），所以中文那一列同时被「模型没唱那么多词」和「ASR 幻听」两种原因拉低。真正靠得住的是英文那行：97.9%，说明只要唱英文，词是照给的唱。</p></div>
+
+<div class="glow-line"></div>
+
+<h2>乐谱与时长：<code>--abc</code> 和 <code>--duration</code></h2>
+<p>加 <code>--abc</code>，它会先把旋律和和弦写成 ABC 乐谱，再照着谱子采样。器乐曲《晨雾》的第一段谱（<code>Q:1/4=65</code>，C 大调，两个声部）：</p>
+<pre><code>X:1
+M:4/4
+L:1/16
+Q:1/4=65
+V: Vocal clef=treble name="Vocal Melody"
+V: Ins clef=treble name="Ins Melody"
+K:C
+% intro
+V: Ins
+e2G2e2G2e2G2f4|d2G2d2G2d4e4|c2E2c2E2c2E2B4|A16|</code></pre>
+<p>谱子是你的：改完用 <code>--score 谱.abc</code> 让它照着改过的版本重唱（相当于 cover）。</p>
+<p>时长控制很干脆，<code>--duration</code> 写多少就出多少：30 → 30.0 s、60 → 59.4 s、90 → 89.5~90.0 s、120 → 119.6~119.9 s。</p>
+<div class="img-grid">
+  <div class="img-show"><img src="images/wave_chenwu.webp" alt="晨雾波形"><span class="cap">晨雾：钢琴 + 弦乐，立体声宽度 0.58，六首里最宽</span></div>
+  <div class="img-show"><img src="images/wave_paperboats.webp" alt="Paper Boats 波形"><span class="cap">Paper Boats：独立民谣，低频占比 0.34，最厚的一首</span></div>
+</div>
+<div class="img-grid">
+  <div class="img-show"><img src="images/wave_fujiang.webp" alt="涪江晚唱波形"><span class="cap">涪江晚唱：动态 6.1 LU，立体声宽度只有 0.16，偏单声道</span></div>
+  <div class="img-show"><img src="images/wave_mianyang2.webp" alt="绵阳啊绵阳2 波形"><span class="cap">绵阳啊绵阳2：前奏很轻，中段层层加厚，尾奏淡出——动态范围 9.3 LU</span></div>
+</div>
+<audio controls src="media/chenwu.mp3"></audio>
+<audio controls src="media/fujiang.mp3"></audio>
+<audio controls src="media/paper_boats.mp3"></audio>
+
+<div class="glow-line"></div>
+
+<h2>优点</h2>
+<table>
+  <thead><tr><th>优点</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><strong>快到能改</strong></td><td>2 分钟曲 186 秒出，40 秒听到开头，改一版不心疼</td></tr>
+    <tr><td><strong>时长精确</strong></td><td><code>--duration</code> 误差 0.1 秒级，踩点做视频不用二次裁</td></tr>
+    <tr><td><strong>响度统一</strong></td><td>全部 -16 LUFS、不削顶，拿到就能用</td></tr>
+    <tr><td><strong>乐谱可改</strong></td><td><code>--abc</code> 出 ABC 谱，<code>--score</code> 照着改过的谱重唱</td></tr>
+    <tr><td><strong>9.8G 权重</strong></td><td>24G 卡峰值 13.3G，8G 卡也有 int4 方案</td></tr>
+  </tbody>
+</table>
+
+<h2>不足</h2>
+<table>
+  <thead><tr><th>不足</th><th>说明</th></tr></thead>
+  <tbody>
+    <tr><td><strong>中文提示词会被改写</strong></td><td>人声性别、民族乐器最容易丢，建议提示词写英文</td></tr>
+    <tr><td><strong>BPM / 调不听指挥</strong></td><td>6 次只有 1 次接近；190 会被折成 97~100，92 会翻成 188</td></tr>
+    <tr><td><strong>不是 ComfyUI 插件</strong></td><td>独立程序，模型目录、环境都要另备一套</td></tr>
+    <tr><td><strong>Windows 没有 vLLM</strong></td><td>只能 <code>--lm-backend transformers</code> 的 BF16 基线，比 vLLM 慢</td></tr>
+    <tr><td><strong>人声可懂度看语言</strong></td><td>英文 ASR 97.9%，中文参差，长段铺底容易糊</td></tr>
+  </tbody>
+</table>
+
+<div class="glow-line"></div>
+<footer>
+<h2>参考</h2>
+<ul class="ref-list">
+    <li><a href="https://github.com/ACE-Music/ACE-Music-V1-Flash" target="_blank">ACE-Music/ACE-Music-V1-Flash</a> — 代码、安装脚本、示例与文档</li>
+    <li><a href="https://github.com/UCreateAI/Ycz_ComfyUI" target="_blank">UCreateAI/Ycz_ComfyUI</a> — 本次实测的全部音频、频谱与脚本</li>
+</ul>
+</footer>
+
+</div>
+</body>
+</html>

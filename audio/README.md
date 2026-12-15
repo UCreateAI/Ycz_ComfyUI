@@ -4,8 +4,9 @@
 
 一句话概括：我不会编曲，也唱不了，但我知道我想说什么；AI 补上了乐器和人声。
 
-- 共 **23 首**（ACE-Step 1.5 二十首、YuE2 两首、MiniMax Music 3 一首），约 **83 MB**
+- 共 **29 首**（ACE-Step 1.5 二十首、ACE Music V1 Flash 六首、YuE2 两首、MiniMax Music 3 一首），约 **101 MB**
 - 格式：MP3（VBR V0），每首都内嵌了生成它的完整提示词，可还原，见 [内嵌工作流](#内嵌工作流)
+- `ace_music_v1_flash/` 里每首歌旁边有同名 `.lrc` 歌词文本（`[ti:]` 等标签 + 纯文本行，**没有时间轴**，播放器不会滚动，只作歌词对照；器乐曲《晨雾》没有歌词文件）
 - 语言：中文为主（ACE-Step 曲目全部 `language=zh`）
 - 上级目录：[`../README.md`](../README.md)
 
@@ -18,7 +19,7 @@
 | 歌词初稿 | 我 | 地名、人名、具体发生过的事，都来自真实经历 |
 | 字句润色 | DeepSeek（免费服务） | 只改表达，不改故事 |
 | 风格描述（`tags`） | 我写，必要时让 DeepSeek 补术语 | 乐器 → 人声 → 节奏/BPM → 调式 → 情绪走向 |
-| 编曲、演唱、混音 | ACE-Step 1.5 / MiniMax Music 3 / YuE2 | 本地 ComfyUI 跑，不调用在线音乐服务 |
+| 编曲、演唱、混音 | ACE-Step 1.5 / MiniMax Music 3 / YuE2 / ACE Music V1 Flash | 本地跑，不调用在线音乐服务 |
 | 挑版本、定稿 | 我 | 同一首词生成多个版本，留最像心里那个的 |
 
 ## 我是怎么写的
@@ -53,6 +54,7 @@
 ```
 audio/
 ├─ ace_step_1.5_turbo/     # 20 首，主力：ACE-Step 1.5 本地生成
+├─ ace_music_v1_flash/     # 6 首：ACE Music V1 Flash（独立程序，不是 ComfyUI 节点）；每首配 .lrc 歌词
 ├─ YuE2/                   # 2 首：旋律改编（cover）与 text-to-music 试验
 └─ minimax_music3/         # 1 首：MiniMax Music 3 生成的叙事民谣
 ```
@@ -82,10 +84,21 @@ audio/
 | YuE2/cover_00001 | 爵士流行（英文原曲改编） | 3:41 | 88 · — | 午夜城市与陪伴，中文填词翻唱 |
 | YuE2/t2m_00003 | 独立流行 | 1:34 | — | 晨光、街道，“与我一起奔向阳光” |
 | minimax_music3/m_00004 | 民谣 / 传统叙事 | 2:17 | 74 · Ab | 屋檐、炊烟、旧相册，岁月如歌 |
+| ace_music_v1_flash/圣水寺的钟声3 | 民谣流行（中文提示词） | 2:00 | 100 · G | 同一首词的 Flash 版：中文提示被改写成抒情女声 |
+| ace_music_v1_flash/圣水寺的钟声4 | 中国摇滚（英文提示词） | 2:00 | 97 · Em | 同一首词的 Flash 版：英文提示保住男声与调性 |
+| ace_music_v1_flash/绵阳啊绵阳2 | 影视感流行摇滚 | 2:00 | 130 · E | 同一首词的 Flash 版，提示词 128 BPM 被读成 130 |
+| ace_music_v1_flash/涪江晚唱 | 国风流行（新词） | 1:30 | 120 · C | 涪江夜、拆掉的旧桥，Flash 版 |
+| ace_music_v1_flash/Paper Boats | 独立民谣（英文词） | 1:30 | 188 · G | 纸船顺雨水漂走，写给回不去的街角 |
+| ace_music_v1_flash/晨雾 | 钢琴 + 弦乐（器乐） | 1:30 | 65 · C | 晨雾里的钢琴与弦乐，`--abc` 生成乐谱的曲子 |
 
 ## 内嵌工作流
 
-每首 MP3 都带一个 ID3 `TXXX` 帧（描述字段 `prompt`），里面是 ComfyUI 的 **API 格式** 工作流：节点 id → `class_type` / `inputs`。歌词、`tags`、`bpm`、`keyscale`、`seed`、采样步数都在里面，所以每首歌都能还原。
+每首 MP3 都带一个 ID3 `TXXX` 帧（描述字段 `prompt`）：
+
+- **ACE-Step 1.5 / YuE2 / MiniMax Music 3**：里面是 ComfyUI 的 **API 格式** 工作流：节点 id → `class_type` / `inputs`。歌词、`tags`、`bpm`、`keyscale`、`seed`、采样步数都在里面，所以每首歌都能还原。
+- **ACE Music V1 Flash**：里面是这版的**参数**，字段为 `caption`（原始提示词）、`lyrics`、`seed`、`plan`（模型自己定的 bpm / 调 / 拍号 / 时长）、`abc`（`--abc` 生成的乐谱）、`timing`（token 数、采样秒数）。它不读 ComfyUI 工作流，用这些参数重跑 `acemusic` 即可。
+
+`ace_music_v1_flash/` 的 `.lrc` 是同一份歌词的独立文本：`[ti:]` / `[ar:]` / `[al:]` / `[length:]` 标签加歌词行，段落标记用 `【】` 包住（避免被当成 LRC 时间戳），**没有写时间轴**——人声与伴奏的边界没做对齐，写上去只会误导。要滚动歌词，用播放器自带的「从 ID3 读取歌词」更容易对上。
 
 
 ## 模型依赖
@@ -101,6 +114,8 @@ audio/
 
 模型请从各自官方发布页获取；
 
+**ACE Music V1 Flash 例外**：它不是 ComfyUI 节点，用独立程序 `acemusic` 和自己的模型目录（`lm/` 3.9G + `dit/` 5.6G + `decoder/` 0.7G ≈ 9.8G，另有 int8 / int4 版本）。Windows 上没有 vLLM，语言模型用 `--lm-backend transformers`（BF16）；装上 `triton-windows` 后文本模型约 18~20 tok/s，首次运行要花 ~75 秒编译。
+
 ## 生成参数
 
 | 系列 | 关键设置 |
@@ -109,6 +124,7 @@ audio/
 | ACE-Step 1.5 XL SFT | 同上，但 50 步 / cfg 2.8，UNet + DualCLIP 分开加载 |
 | YuE2 | `KSampler` 32 步 / cfg 1.0 / `dpm_2` + `sgm_uniform`；`YuE2GenerateMusic` 的 `max_duration` 360 s（cover）或 120 s；cover 用 `mode=melody` + `SheetSage2AudioToABC` 提取旋律 |
 | MiniMax Music 3 | `KSampler` 30 步 / cfg 1.7 / `euler` + `simple`；`max_duration` 300 s；`VAEDecodeAudioTiled` 1536/64；质量 V0 |
+| ACE Music V1 Flash | 不跑 KSampler：文本模型（Qwen3.5-2B 改的 looped transformer）按 25 token/秒音频采样，15 步 `ab3`；`--duration` 定秒数；`--abc` 先生成 ABC 乐谱；DiT 一窗 768 帧、解码器直接 48 kHz。`python -m acemusic.generate --backend pytorch --lm-backend transformers --caption … --lyrics …` |
 
 ACE-Step 的 `TextEncodeAceStepAudio1.5` 是关键节点，字段含义：
 
@@ -123,7 +139,7 @@ ACE-Step 的 `TextEncodeAceStepAudio1.5` 是关键节点，字段含义：
 
 ## 关于原创
 
-- 歌词为本人原创，DeepSeek 只参与字句润色；商用请先联系我。
+- 歌词为本人原创（`ace_music_v1_flash/` 里的《涪江晚唱》《Paper Boats》是为这次实测新写的词），DeepSeek 只参与字句润色；商用请先联系我。
 - 歌里只代表个人感受。
 - 生成模型与其产出的许可，遵循各模型自己的协议，详见对应官方仓库。
 - 本目录只放成品 MP3；拖拽入comfyui画布看看。
